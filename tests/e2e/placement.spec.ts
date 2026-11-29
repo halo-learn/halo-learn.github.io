@@ -15,7 +15,7 @@ test('the English map offers the placement test, and "start from the beginning" 
 
 test('other courses do not offer it', async ({ page }) => {
   const errors = await openApp(page, { lang: 'en', course: 'pl' });
-  await expect(page.getByTestId('map-stats')).toBeVisible();
+  await expect(page.getByTestId('first-lesson')).toBeVisible();
   await expect(page.getByTestId('placement-offer')).toHaveCount(0);
   expectNoErrors(errors);
 });

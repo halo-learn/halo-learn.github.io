@@ -58,10 +58,12 @@ test.describe('Hebrew course', () => {
     await page.getByTestId('course-he').click();
     await expect(page.getByText('נָעִים מְאוֹד!')).toBeVisible();
     await page.getByRole('radio', { name: /^Male/ }).click();
-    await page.getByRole('button', { name: "Let's start" }).click();
+    await page.getByRole('button', { name: 'To the first lesson' }).click();
 
-    await expect(page.getByTestId('continue-lesson')).toContainText('Alef-Bet');
-    await expect(page).toHaveTitle('Hebrew from Zero');
+    await expect(page).toHaveURL(/#\/lesson\/h0-L1$/);
+    await page.goto('/#/map');
+    await expect(page.getByTestId('first-lesson')).toContainText('Alef-Bet');
+    await expect(page).toHaveTitle('Halo – Hebrew from Zero');
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
     await expect(page.locator('html')).toHaveAttribute('data-course', 'he');
     expect(await page.evaluate(() => localStorage.getItem('polish-learn:course'))).toBe('he');
@@ -83,7 +85,7 @@ test.describe('Hebrew course', () => {
     const dialog = page.getByRole('dialog');
     await expect(dialog.getByText('Cześć! / Do widzenia!').first()).toBeVisible();
     await expect(dialog.locator('p[lang="pl"]').first()).toContainText('sza');
-    await expect(page).toHaveTitle('Hebrajski od zera');
+    await expect(page).toHaveTitle('Halo – Hebrajski od zera');
 
     await page.goto('/#/map/item/h3-12');
     await expect(page.getByRole('dialog').getByText('Jestem głodny.').first()).toBeVisible();
@@ -114,8 +116,8 @@ test.describe('Hebrew course', () => {
 
   test('Alef-Bet: letters first, then reading, hearing and writing real words', async ({ page }) => {
     const errors = await openApp(page, { lang: 'en', course: 'he', hash: '#/map' });
-    await expect(page.getByTestId('continue-lesson')).toContainText('Alef-Bet');
-    await page.getByTestId('continue-lesson').click();
+    await expect(page.getByTestId('first-lesson')).toContainText('Alef-Bet');
+    await page.getByTestId('first-lesson').getByRole('button', { name: 'Start' }).click();
     await expect(page).toHaveURL(/#\/lesson\/h0-L1$/);
 
     // The first card: alef, silent, shown in a word with the letter highlighted.

@@ -24,7 +24,7 @@ export function LearnStep({ step, answered, onAnswered }: StepProps<Step>) {
       <p className="text-sm font-medium text-slate-500">
         {tr('האזינו, הקליטו את עצמכם והשוו לדובר. כשאתם מוכנים – המשיכו.', 'Listen, record yourself and compare with the speaker. Continue when you are ready.')}
       </p>
-      <ItemDetail item={item} showLearnButton={false} />
+      <ItemDetail item={item} showLearnButton={false} calm />
       {!answered && (
         <StepAction>
           <button

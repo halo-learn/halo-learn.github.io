@@ -16,6 +16,7 @@ import { LessonPlayer } from './lesson/LessonPlayer';
 import { PlacementTest } from './lesson/PlacementTest';
 import { FreeChat } from './views/FreeChat';
 import { isChatTopic } from './lib/chat';
+import { protectStorage } from './lib/persistStorage';
 import { ttsSupported } from './lib/env';
 import { hasPolishVoice, loadVoices } from './lib/tts';
 import { useMic } from './state/MicContext';
@@ -33,6 +34,7 @@ import { StoryPlayer } from './views/StoryPlayer';
 import { getStory } from './data/stories';
 import { Review } from './views/Review';
 import { ProgressPage } from './views/Progress';
+import { About } from './views/About';
 
 const TAB_IDS = TABS.map((t) => t.id);
 
@@ -53,13 +55,20 @@ const TAB_IDS = TABS.map((t) => t.id);
  *   #/placement                                – placement test (English course): where to start
  *   #/chat/<topic>                             – free conversation with a partner (Gemini through the voice server)
  *   #/review[/<pl|cnr>[/<sectionId>]]          – native-speaker review of the Polish / Montenegrin texts
+ *   #/about                                    – about and privacy (also before choosing a language)
  */
 export function App() {
   const { segments, navigate } = useHashRoute('map');
   const {
     dueItemIds,
-    state: { tests },
+    state: { tests, lessons },
   } = useProgress();
+  const lessonsDone = Object.keys(lessons).length;
+
+  // From the first finished lesson on, there is progress worth keeping: ask the browser not to clear it.
+  useEffect(() => {
+    if (lessonsDone > 0) void protectStorage();
+  }, [lessonsDone]);
   const { unset, tr, loc } = useLang();
   const mic = useMic();
   const [voiceMissing, setVoiceMissing] = useState(false);
@@ -73,6 +82,8 @@ export function App() {
 
   // The native-speaker review is opened from a shared link, before (or without) choosing a course.
   if (segments[0] === 'review') return <Review lang={segments[1]} section={segments[2]} navigate={navigate} />;
+  // About and privacy opens from the welcome screen too, before a language is chosen.
+  if (segments[0] === 'about') return <About onBack={() => (history.length > 1 ? history.back() : navigate('map', true))} />;
   if (unset) return <Welcome />;
 
   const isLesson = segments[0] === 'lesson' && segments[1];

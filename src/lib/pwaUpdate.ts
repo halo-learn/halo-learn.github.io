@@ -1,5 +1,6 @@
 import { registerSW } from 'virtual:pwa-register';
 import { isStandaloneBuild } from './env';
+import { isSafeToReload } from './safeReload';
 
 /** Build identity injected by vite.config.ts (git commit + build time). */
 export const APP_VERSION: string = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : 'dev';
@@ -9,6 +10,7 @@ export const BUILD_TIME: string = typeof __BUILD_TIME__ !== 'undefined' ? __BUIL
 
 const CHECK_EVERY_MS = 15 * 60 * 1000;
 
+
 /**
  * Service-worker registration with immediate updates.
  *
@@ -16,12 +18,22 @@ const CHECK_EVERY_MS = 15 * 60 * 1000;
  * deploy visible only after a second reload. With registerType 'autoUpdate' the new worker
  * activates at once and registerSW() reloads the page when it takes control. Updates are also
  * checked whenever the app returns to the foreground (installed PWAs are rarely reloaded) and
- * every 15 minutes.
+ * every 15 minutes. The reload waits while the learner is in a lesson, test, story or chat, and
+ * happens as soon as they are back on a tab.
  */
 export function initPwaUpdates(): void {
   if (isStandaloneBuild || typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
+  let pending = false;
+  const reloadWhenSafe = () => {
+    if (pending && isSafeToReload(location.hash)) window.location.reload();
+  };
+  window.addEventListener('hashchange', reloadWhenSafe);
   registerSW({
     immediate: true,
+    onNeedReload() {
+      pending = true;
+      reloadWhenSafe();
+    },
     onRegisteredSW(_url, registration) {
       if (!registration) return;
       const check = () => {

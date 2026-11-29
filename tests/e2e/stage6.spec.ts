@@ -25,8 +25,8 @@ test.describe('speaker gender and name', () => {
     await page.getByRole('button', { name: /For English speakers/ }).click();
     await page.getByRole('radio', { name: /^Female/ }).click();
     await page.getByPlaceholder('Anna').fill('kasia');
-    await page.getByRole('button', { name: "Let's start" }).click();
-    await expect(page.getByRole('heading', { name: 'Course map' })).toBeAttached();
+    await page.getByRole('button', { name: 'To the first lesson' }).click();
+    await expect(page).toHaveURL(/#\/lesson\/u1-L1$/);
     expect((await progress(page)).profile).toEqual({ gender: 'f', name: 'kasia' });
 
     // A gendered item shows her form, with a note on how a man says it.
@@ -55,7 +55,7 @@ test.describe('speaker gender and name', () => {
   });
 
   test('existing learners get a one-time profile prompt on the map', async ({ page }) => {
-    const errors = await openApp(page, { lang: 'he' });
+    const errors = await openApp(page, { lang: 'he', progress: { version: 2, lessons: { 'u1-L1': { completedAt: '2026-11-20', bestAccuracy: 90 } } } });
     const prompt = page.getByTestId('profile-prompt');
     await expect(prompt).toBeVisible();
     await prompt.getByRole('radio', { name: /נקבה/ }).click();
@@ -130,8 +130,7 @@ test.describe('Speed Blitz', () => {
 test.describe('hands-free audio mode', () => {
   test('runs the meaning → slow → normal → your turn loop by itself, judges honestly, pauses and resumes', async ({ page }) => {
     test.skip(test.info().project.name === 'mobile-speech', 'One run is enough – the mic pipeline is covered on desktop.');
-    const errors = await openApp(page, { lang: 'en' });
-    await page.getByRole('button', { name: /Driving & walking mode/ }).click();
+    const errors = await openApp(page, { lang: 'en', hash: '#/handsfree/map' });
     const phase = page.getByTestId('hf-phase');
     await expect(page.getByTestId('hf-counter')).toContainText('Word 1/16');
     await expect(phase).toContainText(/Polish – slowly/, { timeout: 20_000 });

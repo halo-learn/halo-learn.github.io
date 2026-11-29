@@ -287,6 +287,10 @@ export function buildLesson(lesson: LessonDef): LessonStep[] {
   const group = pairGroupFor(items, lesson.unitId);
   if (group) steps.push(pairStep(group));
 
+  // The course's very first lesson stops here: new words and listening, about three minutes. Reading,
+  // writing and speaking from memory start with lesson 2.
+  if (lesson.unitId === UNITS[0].id && lesson.number === 1) return steps.filter((st) => st.kind !== 'listen-pair');
+
   // 3. Reading & context
   shuffle(items)
     .slice(0, 3)

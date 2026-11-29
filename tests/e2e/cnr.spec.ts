@@ -56,13 +56,15 @@ test.describe('Montenegrin course', () => {
     await expect(page.getByText('Drago mi je!')).toBeVisible();
     await expect(page.getByText('I speak Montenegrin as:')).toBeVisible();
     await page.getByRole('radio', { name: /^Female/ }).click();
-    await page.getByRole('button', { name: "Let's start" }).click();
+    await page.getByRole('button', { name: 'To the first lesson' }).click();
 
-    await expect(page.getByTestId('continue-lesson')).toContainText('The Sounds of Montenegrin');
+    await expect(page).toHaveURL(/#\/lesson\/m1-L1$/);
+    await page.goto('/#/map');
+    await expect(page.getByTestId('first-lesson')).toContainText('The Sounds of Montenegrin');
     await expect(page.getByTestId('course-pill-cnr')).toHaveAttribute('aria-pressed', 'true');
     expect(await page.evaluate(() => localStorage.getItem('polish-learn:course'))).toBe('cnr');
     expect((await progress(page, 'cnr')).profile.gender).toBe('f');
-    await expect(page).toHaveTitle('Montenegrin from Zero');
+    await expect(page).toHaveTitle('Halo – Montenegrin from Zero');
 
     // Her gendered form, with the man's form in the note.
     await page.goto('/#/map/item/m4-12');
@@ -72,8 +74,9 @@ test.describe('Montenegrin course', () => {
   });
 
   test('a full lesson runs, with the Montenegrin keyboard and writing check', async ({ page }) => {
-    const errors = await openApp(page, { lang: 'en', course: 'cnr', hash: '#/lesson/m1-L1' });
-    await expect(page.getByText('čaj').first()).toBeVisible();
+    // The very first lesson has no writing yet; the second one does.
+    const errors = await openApp(page, { lang: 'en', course: 'cnr', hash: '#/lesson/m1-L2' });
+    await expect(page.getByRole('dialog', { name: 'Unit 1 · Lesson 2' })).toBeVisible();
     let keyboardChecked = false;
     const checkKeyboard = async () => {
       const kb = page.getByLabel('Montenegrin helper keyboard');
@@ -83,7 +86,7 @@ test.describe('Montenegrin course', () => {
     };
     expect(await runLesson(page, 60, checkKeyboard)).toBe(true);
     expect(keyboardChecked).toBe(true);
-    expect((await progress(page, 'cnr')).lessons['m1-L1']).toBeTruthy();
+    expect((await progress(page, 'cnr')).lessons['m1-L2']).toBeTruthy();
     expect(await progress(page, 'pl')).toBeNull();
     expectNoErrors(errors);
   });
@@ -136,15 +139,15 @@ test.describe('Montenegrin course', () => {
 
   test('switching courses keeps each course’s progress', async ({ page }) => {
     const errors = await openApp(page, { lang: 'en', progress: { version: 2, xp: 77, items: {}, lessons: {}, dialogues: {} } });
-    await expect(page.getByTestId('continue-lesson')).toContainText('Secrets of Polish Pronunciation');
+    await expect(page.getByTestId('first-lesson')).toContainText('Secrets of Polish Pronunciation');
     await page.getByTestId('course-pill-cnr').click();
-    await expect(page.getByTestId('continue-lesson')).toContainText('The Sounds of Montenegrin');
+    await expect(page.getByTestId('first-lesson')).toContainText('The Sounds of Montenegrin');
     expect((await progress(page, 'pl')).xp).toBe(77);
 
     await page.goto('/#/map/settings');
     await expect(page.getByTestId('course-settings')).toBeVisible();
     await page.getByTestId('course-pl').click();
-    await expect(page.getByTestId('continue-lesson')).toContainText('Secrets of Polish Pronunciation');
+    await expect(page.getByTestId('first-lesson')).toContainText('Secrets of Polish Pronunciation');
     expect((await progress(page, 'pl')).xp).toBe(77);
     expectNoErrors(errors);
   });

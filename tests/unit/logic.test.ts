@@ -120,9 +120,10 @@ describe('progress store', () => {
 describe('lesson engine', () => {
   it.each(LESSONS.map((l) => [l.id] as const))('lesson %s builds valid steps', (id) => {
     const steps = buildLesson(getLesson(id)!);
-    expect(steps.length).toBeGreaterThanOrEqual(10);
+    const first = id === LESSONS[0].id;
+    expect(steps.length).toBeGreaterThanOrEqual(first ? 8 : 10);
     const kinds = new Set(steps.map((s) => s.kind));
-    for (const k of ['learn', 'listen-meaning', 'write', 'recall']) expect(kinds.has(k as never), k).toBe(true);
+    for (const k of first ? ['learn', 'listen-meaning'] : ['learn', 'listen-meaning', 'write', 'recall']) expect(kinds.has(k as never), k).toBe(true);
     for (const s of steps) {
       if ('itemId' in s) expect(getItem(s.itemId), s.key).toBeTruthy();
       if (s.kind === 'listen-meaning') {
@@ -133,6 +134,13 @@ describe('lesson engine', () => {
       if (s.kind === 'choose-spelling') expect(s.options.length).toBeGreaterThanOrEqual(2);
     }
     expect(new Set(steps.map((s) => s.key)).size).toBe(steps.length);
+  });
+
+  it('keeps the very first lesson short: learn, then listen and choose, nothing to write yet', () => {
+    const kinds = buildLesson(LESSONS[0]).map((s) => s.kind);
+    expect(kinds.length).toBeLessThanOrEqual(10);
+    for (const k of ['listen-pair', 'write', 'recall', 'choose-spelling']) expect(kinds).not.toContain(k);
+    expect(buildLesson(LESSONS[1]).map((s) => s.kind)).toContain('write');
   });
 
   it('builds an 8-exercise reinforcement lesson targeting weak items', () => {

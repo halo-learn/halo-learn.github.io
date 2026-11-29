@@ -36,6 +36,7 @@ import { TEST_PASS_SCORE, useProgress } from '../state/ProgressContext';
 import { TEST_SIZE, testLessonId } from '../lesson/buildLesson';
 import { Medal } from '../components/Certificate';
 import { ItemPicture } from '../components/ItemPicture';
+import { KeepProgress } from '../components/KeepProgress';
 import { UNIT_COLOR as COLOR, unitIcon } from '../components/unitStyle';
 
 
@@ -113,8 +114,10 @@ function UnitRing({ done, total, color, Icon }: { done: number; total: number; c
 export function CourseMap({ onOpenLesson, onOpenItem, onOpenHandsFree, onOpenProgress, onOpenCertificate, onOpenPlacement }: Props) {
   const { state, todayXp, activeStreak, level, levelProgress, setProfile, freezesLeft, completePlacement } = useProgress();
   const { tr, lang } = useLang();
-  // Shown once to learners who have not picked a gender yet; stays open while they type their name.
-  const [profileOpen, setProfileOpen] = useState(() => state.profile.gender === null);
+  // A learner who has not finished a lesson sees only the way in: no stats, no extra trainers.
+  const fresh = Object.keys(state.lessons).length === 0;
+  // Learners from before the welcome screen asked for gender get the question once here; new ones answered it there.
+  const [profileOpen, setProfileOpen] = useState(() => state.profile.gender === null && !fresh);
   const [openUnit, setOpenUnit] = useState<string | null>(null);
 
   const goalPct = Math.min(100, (todayXp / state.dailyGoal) * 100);
@@ -149,6 +152,9 @@ export function CourseMap({ onOpenLesson, onOpenItem, onOpenHandsFree, onOpenPro
         </div>
       </section>
 
+      {fresh && next && nextUnit && <FirstLessonCard unitTitle={unitText(nextUnit, lang).title} onClick={() => onOpenLesson(next.id)} />}
+
+      {!fresh && (
       <section className="space-y-2" aria-label={tr('ההתקדמות שלי', 'My progress')} data-testid="map-stats">
         <div className="grid grid-cols-3 gap-2.5">
           <Stat
@@ -196,13 +202,14 @@ export function CourseMap({ onOpenLesson, onOpenItem, onOpenHandsFree, onOpenPro
           {lang === 'he' ? <ChevronLeft className="size-4 shrink-0" aria-hidden /> : <ChevronRight className="size-4 shrink-0" aria-hidden />}
         </button>
       </section>
+      )}
 
       {/* The English course offers a placement test until the learner has taken it, declined it or moved on. */}
       {C.id === 'en' && !state.placement && Object.keys(state.lessons).length < 2 && (
         <PlacementOffer onOpen={onOpenPlacement} onDismiss={() => completePlacement([], false)} />
       )}
 
-      {next && nextUnit && (
+      {!fresh && next && nextUnit && (
         <ContinueCard
           lessonNumber={next.number}
           lessonCount={lessonsOfUnit(nextUnit.id).length}
@@ -214,6 +221,8 @@ export function CourseMap({ onOpenLesson, onOpenItem, onOpenHandsFree, onOpenPro
           onClick={() => onOpenLesson(next.id)}
         />
       )}
+
+      {!fresh && <KeepProgress />}
 
       {profileOpen && (
         <section className="relative space-y-3 rounded-3xl bg-white p-4 shadow-sm ring-1 ring-slate-200/80" data-testid="profile-prompt">
@@ -240,10 +249,12 @@ export function CourseMap({ onOpenLesson, onOpenItem, onOpenHandsFree, onOpenPro
         </section>
       )}
 
-      <HandsFreeButton
-        onClick={onOpenHandsFree}
-        subtitle={tr(`המשמעות, ה${C.name.he} לאט ומהר, ואז אתם חוזרים – בלי לגעת במסך.`, `Meaning, slow and normal ${C.name.en}, then you repeat – no screen taps needed.`)}
-      />
+      {!fresh && (
+        <HandsFreeButton
+          onClick={onOpenHandsFree}
+          subtitle={tr(`המשמעות, ה${C.name.he} לאט ומהר, ואז אתם חוזרים – בלי לגעת במסך.`, `Meaning, slow and normal ${C.name.en}, then you repeat – no screen taps needed.`)}
+        />
+      )}
 
       <section aria-labelledby="units-heading">
         <div className="mb-2.5 flex items-baseline justify-between">
@@ -599,3 +610,22 @@ function PlacementOffer({ onOpen, onDismiss }: { onOpen: () => void; onDismiss: 
     </section>
   );
 }
+
+/** A new learner's way in: the first lesson, big and first on the map. */
+function FirstLessonCard({ unitTitle, onClick }: { unitTitle: string; onClick: () => void }) {
+  const { tr } = useLang();
+  return (
+    <section className="space-y-2" data-testid="first-lesson">
+      <div className="space-y-2.5 rounded-3xl bg-brand-600 p-5 text-white shadow-lg shadow-brand-600/25">
+        <p className="text-sm font-semibold text-white/85">{tr('השיעור הראשון · בערך 3 דקות', 'Your first lesson · about 3 minutes')}</p>
+        <h2 className="text-[22px] leading-tight font-bold">{unitTitle}</h2>
+        <p className="leading-relaxed text-white/90">{tr('שומעים, חוזרים בקול, ובוחרים מה שמעתם. זהו.', "Listen, say it aloud, and pick what you heard. That's it.")}</p>
+        <button type="button" onClick={onClick} className="mt-1 min-h-14 w-full rounded-2xl bg-white text-lg font-bold text-brand-700 shadow-sm active:scale-[0.98]">
+          {tr('להתחיל', 'Start')}
+        </button>
+      </div>
+      <p className="text-center text-sm text-slate-500">{tr('רצף, נקודות ויעד יומי יופיעו כאן אחרי השיעור הראשון.', 'Your streak, points and daily goal appear here after the first lesson.')}</p>
+    </section>
+  );
+}
+

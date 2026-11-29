@@ -10,13 +10,17 @@ interface Props {
   /** Show the backchain step strip under the buttons. */
   showSteps?: boolean;
   compact?: boolean;
+  /** Offer the end-to-start (backchaining) playback; a calm learn card keeps it under "How do you say it?". */
+  showChain?: boolean;
+  /** Only the end-to-start playback (the normal and slow buttons are shown elsewhere). */
+  chainOnly?: boolean;
 }
 
 /** Three playback modes: normal (1.0), extra slow (0.6), and backchaining (end to start). */
-export function SpeakControls({ text, backchainingSteps: steps, showSteps = true, compact = false }: Props) {
+export function SpeakControls({ text, backchainingSteps: steps, showSteps = true, compact = false, showChain = true, chainOnly = false }: Props) {
   const { mode, chainIndex, playNormal, playSlow, playChain, stop } = useTts();
   // A one-syllable word has nothing to build up from the end: its "steps" are the word three times.
-  const backchainingSteps = steps && new Set(steps).size > 1 ? steps : undefined;
+  const backchainingSteps = showChain && steps && new Set(steps).size > 1 ? steps : undefined;
   const { tr } = useLang();
 
   if (!ttsSupported) {
@@ -31,14 +35,18 @@ export function SpeakControls({ text, backchainingSteps: steps, showSteps = true
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={() => (mode === 'normal' ? stop() : playNormal(text))} className={`${btn} ${size} ${mode === 'normal' ? on : off}`} aria-label={tr('השמעה במהירות רגילה', 'Play at normal speed')}>
-          {mode === 'normal' ? <Square className="size-4" /> : <Volume2 className="size-5" />}
-          {tr('רגיל', 'Normal')}
-        </button>
-        <button type="button" onClick={() => (mode === 'slow' ? stop() : playSlow(text))} className={`${btn} ${size} ${mode === 'slow' ? on : off}`} aria-label={tr('השמעה איטית במיוחד', 'Play extra slow')}>
-          {mode === 'slow' ? <Square className="size-4" /> : <Snail className="size-5" />}
-          {tr('איטי ×0.6', 'Slow ×0.6')}
-        </button>
+        {!chainOnly && (
+          <>
+            <button type="button" onClick={() => (mode === 'normal' ? stop() : playNormal(text))} className={`${btn} ${size} ${mode === 'normal' ? on : off}`} aria-label={tr('השמעה במהירות רגילה', 'Play at normal speed')}>
+              {mode === 'normal' ? <Square className="size-4" /> : <Volume2 className="size-5" />}
+              {tr('רגיל', 'Normal')}
+            </button>
+            <button type="button" onClick={() => (mode === 'slow' ? stop() : playSlow(text))} className={`${btn} ${size} ${mode === 'slow' ? on : off}`} aria-label={tr('השמעה איטית במיוחד', 'Play extra slow')}>
+              {mode === 'slow' ? <Square className="size-4" /> : <Snail className="size-5" />}
+              {tr('איטי ×0.6', 'Slow ×0.6')}
+            </button>
+          </>
+        )}
         {backchainingSteps && backchainingSteps.length > 0 && (
           <button type="button" onClick={() => (mode === 'chain' ? stop() : playChain(backchainingSteps))} className={`${btn} ${size} ${mode === 'chain' ? on : off}`} aria-label={tr('השמעה מדורגת מהסוף להתחלה', 'Play backchaining steps')}>
             {mode === 'chain' ? <Square className="size-4" /> : <ListOrdered className="size-5" />}

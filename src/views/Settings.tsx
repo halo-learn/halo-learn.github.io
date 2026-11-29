@@ -14,7 +14,8 @@ import { MicTest } from '../components/MicTest';
 import { versionLabel } from '../lib/pwaUpdate';
 import { CaptureModeSetting } from '../components/CaptureModeSetting';
 import { isStandaloneBuild } from '../lib/env';
-import { todayKey } from '../lib/date';
+
+import { saveBackup } from '../lib/keepProgress';
 import { useProgress } from '../state/ProgressContext';
 import { StandaloneDownload } from '../components/StandaloneDownload';
 import { LangSwitch } from '../components/TopBar';
@@ -29,15 +30,7 @@ export function Settings() {
   const [confirmReset, setConfirmReset] = useState(false);
 
   const backup = () => {
-    const blob = new Blob([exportJson()], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${C.name.en.toLowerCase()}-learn-backup-${todayKey()}.json`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    saveBackup(exportJson());
     setMessage({ ok: true, text: tr('קובץ הגיבוי נוצר. העבירו אותו למכשיר השני ושחזרו משם.', 'Backup file created. Move it to your other device and restore it there.') });
   };
 
@@ -61,6 +54,9 @@ export function Settings() {
         <p className="text-xs text-slate-500" data-testid="app-version">
           {tr('גרסה', 'Version')} {versionLabel(LOCALES[lang])}
         </p>
+        <a href="#/about" className="inline-flex min-h-9 items-center text-sm font-semibold text-brand-700 underline underline-offset-2" data-testid="settings-about">
+          {tr('אודות ופרטיות', 'About and privacy')}
+        </a>
         <p className="text-xs text-slate-500" data-testid="picture-credit">
           <a href={`${import.meta.env.BASE_URL}pictures/LICENSE`} target="_blank" rel="noreferrer" className="underline underline-offset-2">
             {tr('תמונות: Microsoft Fluent Emoji, ברישיון MIT', 'Pictures: Microsoft Fluent Emoji, MIT licence')}

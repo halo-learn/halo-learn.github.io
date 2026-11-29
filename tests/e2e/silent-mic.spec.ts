@@ -3,8 +3,8 @@ import { openApp, progress } from './helpers';
 
 test.describe('silent microphone (fake device playing silence)', () => {
   test('a silent attempt is reported, not scored, and does not advance a speaking step', async ({ page }) => {
-    await openApp(page, { lang: 'en', hash: '#/lesson/u1-L1' });
-    // Skip learn cards until the first speaking step.
+    await openApp(page, { lang: 'en', hash: '#/lesson/u1-L2' });
+    // Skip learn cards until the first speaking step (the very first lesson has none yet).
     for (let i = 0; i < 40; i++) {
       const stage = (await page.locator('header p').first().textContent()) ?? '';
       if (/Speak from memory/.test(stage)) break;

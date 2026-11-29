@@ -3,6 +3,8 @@ import { COURSE_INFO as C } from '../lib/course';
 import { useLang } from '../i18n/LangContext';
 import { useTheme } from '../i18n/ThemeContext';
 import { StandaloneDownload } from './StandaloneDownload';
+import { BetaPill, isBeta } from './BetaPill';
+import logoUrl from '../assets/logo.svg';
 
 /** Segmented switch for the interface + learning language (HE | EN; HE | PL | CNR or EN | PL | CNR in the English and Hebrew courses). */
 export function LangSwitch() {
@@ -39,18 +41,25 @@ export function CourseMark({ className = 'h-5 w-7' }: { className?: string }) {
 
 const iconBtn = 'grid size-10 shrink-0 place-items-center rounded-xl bg-white text-slate-600 ring-1 ring-slate-200/80 transition hover:text-slate-900 hover:ring-slate-300';
 
-/** Sticky header: course mark and title, language switch, theme, download and settings. */
+/** Sticky header: the app's name and the course, language switch, theme, download and settings. */
 export function TopBar({ title, onOpenSettings }: { title: string; onOpenSettings: () => void }) {
-  const { tr, loc } = useLang();
+  const { tr, loc, lang } = useLang();
   const theme = useTheme();
 
   return (
     <header className="pt-safe sticky top-0 z-20 border-b border-slate-200/70 bg-slate-50/90 backdrop-blur-md">
       <div className="mx-auto flex max-w-3xl items-center gap-2 px-4 py-2.5 sm:gap-2.5">
-        <CourseMark />
+        <img src={logoUrl} alt="" className="size-9 shrink-0 rounded-[10px]" />
         <div className="min-w-0 flex-1 leading-tight">
-          <p className="truncate text-[15px] font-bold text-slate-900">{loc(C.titles)}</p>
-          <h1 className="truncate text-xs font-medium text-slate-500">{title}</h1>
+          <p className="truncate text-[15px] font-bold text-slate-900" dir="ltr" lang="en">
+            Halo
+          </p>
+          <p className="flex min-w-0 items-center gap-1.5 text-xs font-medium text-slate-500" data-testid="topbar-course">
+            <span className="truncate">{loc(C.titles)}</span>
+            {(isBeta(C.id) || isBeta(lang)) && <BetaPill lang={lang} />}
+          </p>
+          {/* The tab's name is in the bottom bar; the heading stays for screen readers. */}
+          <h1 className="sr-only">{title}</h1>
         </div>
         {/* Courses with three audiences (English, Hebrew) switch in Settings; the bar keeps the HE | EN toggle only. */}
         {C.uiLangs.length === 2 && <LangSwitch />}

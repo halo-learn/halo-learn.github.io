@@ -1,6 +1,15 @@
 import { Check } from 'lucide-react';
 import { localize, type Lang } from '../i18n/LangContext';
 import { COURSE, COURSE_ORDER, COURSES, setCourse, type CourseId } from '../lib/course';
+import { BetaPill, isBeta } from './BetaPill';
+
+/** What each course honestly offers: survival phrases, not the whole language. */
+const PROMISE: Record<CourseId, { he: string; en: string; pl?: string; cnr?: string }> = {
+  pl: { he: 'כ-100 ביטויים לטיול ולשבועות הראשונים', en: 'About 100 phrases for a trip and your first weeks' },
+  cnr: { he: 'כ-100 ביטויים לטיול ולשבועות הראשונים', en: 'About 100 phrases for a trip and your first weeks' },
+  en: { he: 'אנגלית מדוברת ליום-יום ולנסיעות', en: 'Spoken English for every day and for travel', pl: 'Angielski na co dzień i w podróży', cnr: 'Engleski za svaki dan i za putovanja' },
+  he: { he: 'מהאלף-בית ועד ביטויים לטיול', en: 'From the alphabet to phrases for a trip', pl: 'Od alfabetu do zwrotów na wyjazd', cnr: 'Od alfabeta do izraza za putovanje' },
+};
 
 /**
  * Choice of the language to learn. "cards" for the welcome screen and Settings, "pills" for the map.
@@ -58,10 +67,15 @@ export function CourseSwitch({
           >
             <span className="h-6 w-8 shrink-0 rounded-md ring-1 ring-black/10" style={{ background: COURSES[id].flag }} aria-hidden />
             <span className="min-w-0 flex-1">
-              <span className="polish block text-lg leading-tight font-semibold" dir="ltr" lang={c.htmlLang}>
-                {c.name.native}
+              <span className="flex items-center gap-2">
+                <span className="polish block text-lg leading-tight font-semibold" dir="ltr" lang={c.htmlLang}>
+                  {c.name.native}
+                </span>
+                {isBeta(id) && <BetaPill lang={lang} />}
               </span>
-              <span className="block text-xs text-slate-500">{localize(c.name, lang)}</span>
+              <span className="block text-xs text-slate-500">
+                {localize(c.name, lang)} · {localize(PROMISE[id], lang)}
+              </span>
             </span>
             {on && (
               <span className="grid size-6 shrink-0 place-items-center rounded-full bg-brand-600 text-white">

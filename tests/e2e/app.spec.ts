@@ -8,9 +8,13 @@ test.describe('first run, language and theme', () => {
     await page.getByRole('button', { name: /לדוברי עברית/ }).click();
     // Step 2 of the welcome screen: speaker gender and name (optional).
     await expect(page.getByText('נעים להכיר!')).toBeVisible();
-    await page.getByRole('button', { name: 'בואו נתחיל' }).click();
+    await page.getByRole('button', { name: 'לשיעור הראשון' }).click();
+    // A new learner goes straight into the first lesson.
+    await expect(page).toHaveURL(/#\/lesson\/u1-L1$/);
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+    await page.goto('/#/map');
     await expect(page.getByRole('heading', { name: 'מפת הקורס' })).toBeVisible();
+    await expect(page.getByTestId('first-lesson')).toBeVisible();
     await page.getByRole('button', { name: 'EN', exact: true }).click();
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
     await expect(page.getByRole('heading', { name: 'Course map' })).toBeVisible();
@@ -80,7 +84,8 @@ test.describe('lessons and practice', () => {
   });
 
   test('writing gives targeted diacritic feedback', async ({ page }) => {
-    await openApp(page, { lang: 'en', hash: '#/lesson/u1-L1' });
+    await openApp(page, { lang: 'en', hash: '#/lesson/u1-L2' });
+    // The very first lesson has no writing yet; the second one does.
     for (let i = 0; i < 40; i++) {
       const stage = (await page.locator('header p').first().textContent()) ?? '';
       if (/Writing/.test(stage)) break;
@@ -107,7 +112,8 @@ test.describe('lessons and practice', () => {
   });
 
   test('Polish keyboard inserts special letters at the caret', async ({ page }) => {
-    await openApp(page, { lang: 'en', hash: '#/lesson/u1-L1' });
+    await openApp(page, { lang: 'en', hash: '#/lesson/u1-L2' });
+    // The very first lesson has no writing yet; the second one does.
     for (let i = 0; i < 40; i++) {
       const stage = (await page.locator('header p').first().textContent()) ?? '';
       if (/Writing/.test(stage)) break;

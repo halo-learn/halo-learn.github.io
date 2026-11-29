@@ -59,10 +59,12 @@ test.describe('English course', () => {
     await page.getByTestId('course-en').click();
     await expect(page.getByText('Nice to meet you!')).toBeVisible();
     await page.getByRole('radio', { name: /^נקבה/ }).click();
-    await page.getByRole('button', { name: 'בואו נתחיל' }).click();
+    await page.getByRole('button', { name: 'לשיעור הראשון' }).click();
 
-    await expect(page.getByTestId('continue-lesson')).toContainText('הצלילים שאין בעברית');
-    await expect(page).toHaveTitle('אנגלית מדוברת');
+    await expect(page).toHaveURL(/#\/lesson\/e1-L1$/);
+    await page.goto('/#/map');
+    await expect(page.getByTestId('first-lesson')).toContainText('הצלילים שאין בעברית');
+    await expect(page).toHaveTitle('Halo – אנגלית מדוברת');
     expect(await page.evaluate(() => localStorage.getItem('polish-learn:course'))).toBe('en');
     expect((await progress(page, 'en')).profile.gender).toBe('f');
     // No HE / EN switch: the English course switches between HE / PL / CNR in Settings only.
@@ -86,10 +88,12 @@ test.describe('English course', () => {
     await expect(page.getByTestId('course-pl')).toHaveCount(0);
     await expect(page.getByText('Miło cię poznać!')).toBeVisible();
     await page.getByRole('radio', { name: /^Kobieta/ }).click();
-    await page.getByRole('button', { name: 'Zaczynamy' }).click();
+    await page.getByRole('button', { name: 'Do pierwszej lekcji' }).click();
 
-    await expect(page.getByTestId('continue-lesson')).toContainText('Dźwięki, których nie ma w polskim');
-    await expect(page).toHaveTitle('Angielski na co dzień');
+    await expect(page).toHaveURL(/#\/lesson\/e1-L1$/);
+    await page.goto('/#/map');
+    await expect(page.getByTestId('first-lesson')).toContainText('Dźwięki, których nie ma w polskim');
+    await expect(page).toHaveTitle('Halo – Angielski na co dzień');
     await expect(page.locator('html')).toHaveAttribute('lang', 'pl');
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
     expect(await page.evaluate(() => [localStorage.getItem('polish-learn:course'), localStorage.getItem('polish-learn:lang')])).toEqual(['en', 'pl']);
@@ -136,7 +140,7 @@ test.describe('English course', () => {
 
   test('an English UI preference still opens the English course in Hebrew', async ({ page }) => {
     const errors = await openApp(page, { lang: 'en', course: 'en', hash: '#/map' });
-    await expect(page.getByTestId('continue-lesson')).toContainText('הצלילים שאין בעברית');
+    await expect(page.getByTestId('first-lesson')).toContainText('הצלילים שאין בעברית');
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     expectNoErrors(errors);
   });

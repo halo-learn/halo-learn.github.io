@@ -55,7 +55,8 @@ export function LangProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.lang = lang === 'cnr' ? 'sr-Latn-ME' : lang;
     document.documentElement.dir = lang === 'he' ? 'rtl' : 'ltr';
-    document.title = localize(C.titles, lang);
+    // One name for every course; the course itself is named in the app bar.
+    document.title = `Halo – ${localize(C.titles, lang)}`;
   }, [lang]);
 
   const setLang = useCallback((l: Lang) => {
