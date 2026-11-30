@@ -28,7 +28,7 @@ const neutralLight = {
   200: fmt(0.925, 0.006, NEUTRAL_H),
   300: fmt(0.87, 0.009, NEUTRAL_H),
   400: fmt(0.711, 0.016, NEUTRAL_H),
-  500: fmt(0.554, 0.02, NEUTRAL_H),
+  500: fmt(0.53, 0.02, NEUTRAL_H),
   600: fmt(0.446, 0.024, NEUTRAL_H),
   700: fmt(0.373, 0.028, NEUTRAL_H),
   800: fmt(0.278, 0.028, NEUTRAL_H),

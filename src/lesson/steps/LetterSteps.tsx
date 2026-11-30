@@ -121,7 +121,7 @@ export function LetterSoundStep({ step, answered, onAnswered }: StepProps<SoundQ
           const opt = getLetter(id);
           if (!opt) return null;
           return (
-            <button
+            <button data-choice
               key={id}
               type="button"
               disabled={answered}
@@ -175,7 +175,7 @@ export function ReadWordStep({ step, answered, onAnswered }: StepProps<ReadQuiz>
       </p>
       <div className="grid gap-2">
         {step.options.map((opt) => (
-          <button
+          <button data-choice
             key={opt}
             type="button"
             disabled={answered}
@@ -228,7 +228,7 @@ export function HearWordStep({ step, answered, onAnswered }: StepProps<HearQuiz>
           const opt = getItem(id);
           if (!opt) return null;
           return (
-            <button
+            <button data-choice
               key={id}
               type="button"
               disabled={answered}

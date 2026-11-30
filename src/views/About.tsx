@@ -30,7 +30,7 @@ export function About({ onBack }: { onBack: () => void }) {
   const p = 'text-sm leading-relaxed text-slate-700';
 
   return (
-    <div className="pt-safe min-h-dvh bg-slate-50" data-testid="about">
+    <main className="pt-safe min-h-dvh bg-slate-50" data-testid="about">
       <div className="mx-auto max-w-2xl space-y-3 px-4 py-4 pb-12">
         <button type="button" onClick={onBack} className="flex min-h-11 items-center gap-1.5 rounded-xl px-2 font-semibold text-brand-700 hover:bg-white">
           <Back className="size-5" aria-hidden /> {tr('חזרה', 'Back')}
@@ -100,6 +100,6 @@ export function About({ onBack }: { onBack: () => void }) {
           {tr('תמונות: Microsoft Fluent Emoji, רישיון MIT · קולות: Microsoft Edge · ניקוד: Dicta · תרגום: MyMemory', 'Pictures: Microsoft Fluent Emoji, MIT licence · Voices: Microsoft Edge · Vowel marks: Dicta · Translation: MyMemory')}
         </p>
       </div>
-    </div>
+    </main>
   );
 }

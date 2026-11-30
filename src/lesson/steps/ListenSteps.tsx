@@ -70,7 +70,7 @@ export function ListenMeaningStep({ step, answered, onAnswered }: StepProps<Mean
           const isPicked = picked === id;
           const isRight = answered && id === item.id;
           return (
-            <button
+            <button data-choice
               key={id}
               type="button"
               onClick={() => choose(id)}
@@ -126,7 +126,7 @@ export function ListenPictureStep({ step, answered, onAnswered }: StepProps<Pict
           const isRight = answered && id === item.id;
           const isPicked = picked === id;
           return (
-            <button
+            <button data-choice
               key={id}
               type="button"
               onClick={() => choose(id)}
@@ -205,7 +205,7 @@ export function ListenPairStep({ step, answered, onAnswered }: StepProps<PairSte
           const isRight = answered && s === side;
           const isPicked = picked === s;
           return (
-            <button
+            <button data-choice
               key={s}
               type="button"
               disabled={answered}

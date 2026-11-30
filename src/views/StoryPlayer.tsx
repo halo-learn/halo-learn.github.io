@@ -12,6 +12,7 @@ import { toEnglishPhonetic, toHebrewPhonetic, toSyllableNotation } from '../lib/
 import { shuffle } from '../lib/random';
 import { RATE_CHAIN, speak, speakSequence, stopSpeaking } from '../lib/tts';
 import { useProgress, XP } from '../state/ProgressContext';
+import { useAnswerKeys } from '../hooks/useAnswerKeys';
 
 interface Inspect {
   line: number;
@@ -86,6 +87,8 @@ export function StoryPlayer({ story, onExit }: { story: Story; onExit: () => voi
   const [answers, setAnswers] = useState<(boolean | null)[]>([null, null]);
   const [picked, setPicked] = useState<string | null>(null);
   const [done, setDone] = useState(false);
+  // On a computer: 1–3 answers the quiz.
+  useAnswerKeys();
   // Captured on open, so the summary compares with the record from before this run.
   const [prevBest] = useState(() => state.stories[story.id]?.bestCorrect);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -145,7 +148,7 @@ export function StoryPlayer({ story, onExit }: { story: Story; onExit: () => voi
   const earned = XP.storyComplete + correctCount * XP.storyQuestion;
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-2xl flex-col px-4 pt-3 pb-10">
+    <main className="mx-auto flex min-h-dvh max-w-2xl flex-col px-4 pt-3 pb-10">
       <header className="pt-safe sticky top-0 z-10 -mx-4 mb-3 flex items-center gap-2 border-b border-slate-200 bg-white/95 px-4 py-2 backdrop-blur">
         <button type="button" onClick={onExit} className="grid size-10 place-items-center rounded-full hover:bg-slate-100" aria-label={tr('חזרה', 'Back')}>
           <BackIcon className="size-5" />
@@ -272,7 +275,7 @@ export function StoryPlayer({ story, onExit }: { story: Story; onExit: () => voi
                     ? 'bg-rose-50 ring-rose-400'
                     : 'bg-slate-50 ring-slate-200 opacity-60';
               return (
-                <button key={opt.polish} type="button" disabled={reveal} onClick={() => answer(opt)} className={`flex items-center gap-2 rounded-2xl px-4 py-3 text-start ring-2 transition ${cls}`}>
+                <button data-choice key={opt.polish} type="button" disabled={reveal} onClick={() => answer(opt)} className={`flex items-center gap-2 rounded-2xl px-4 py-3 text-start ring-2 transition ${cls}`}>
                   <span className="min-w-0 flex-1">
                     <span className="polish block font-bold" dir={C.dir}>
                       {opt.polish}
@@ -307,6 +310,6 @@ export function StoryPlayer({ story, onExit }: { story: Story; onExit: () => voi
         </section>
       )}
       <div ref={bottomRef} />
-    </div>
+    </main>
   );
 }

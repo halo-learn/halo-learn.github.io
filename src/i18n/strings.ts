@@ -780,6 +780,13 @@ const ROWS: Row[] = [
   ['From the old address', 'Ze starego adresu', 'Sa stare adrese'],
   ['What is here', 'To, co jest tutaj', 'Ono što je ovdje'],
   ['Lessons completed', 'Ukończone lekcje', 'Završene lekcije'],
+  // --- Installing Halo as an app (components/KeepProgress, views/Settings) ---
+  ['Install Halo', 'Zainstaluj Halo', 'Instalirajte Halo'],
+  ['It opens like an app, without the address bar, even without internet.', 'Otwiera się jak aplikacja, bez paska adresu, nawet bez internetu.', 'Otvara se kao aplikacija, bez trake za adresu, čak i bez interneta.'],
+  ['Install', 'Zainstaluj', 'Instaliraj'],
+  ['Install as an app', 'Zainstaluj jako aplikację', 'Instalirajte kao aplikaciju'],
+  ['Halo opens like an app, without the address bar, even without internet.', 'Halo otwiera się jak aplikacja, bez paska adresu, nawet bez internetu.', 'Halo se otvara kao aplikacija, bez trake za adresu, čak i bez interneta.'],
+
 
   // --- Free conversation (views/FreeChat, views/Roleplay) ---
   ['Free conversation', 'Swobodna rozmowa', 'Slobodan razgovor'],

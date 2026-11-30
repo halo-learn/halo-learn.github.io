@@ -11,6 +11,7 @@ import { pick, shuffle } from '../lib/random';
 import { speak, stopSpeaking } from '../lib/tts';
 import { playCue } from '../lib/sfx';
 import { useProgress } from '../state/ProgressContext';
+import { useAnswerKeys } from '../hooks/useAnswerKeys';
 
 /**
  * Speed Blitz: 60 seconds to match as many Polish words as possible with their meaning.
@@ -62,6 +63,8 @@ export function SpeedBlitz({ onExit }: { onExit: () => void }) {
   const [flash, setFlash] = useState<{ id: string; ok: boolean } | null>(null);
   const [sound, setSound] = useState(true);
   const [prevBest, setPrevBest] = useState(state.blitz.best);
+  // On a computer: 1–4 answers.
+  useAnswerKeys();
   const endAtRef = useRef(0);
   const scoreRef = useRef(0);
   const lockRef = useRef(false);
@@ -202,7 +205,7 @@ export function SpeedBlitz({ onExit }: { onExit: () => void }) {
               const f = flash && (flash.id === opt.id || (!flash.ok && opt.id === question.item.id));
               const cls = !f ? 'bg-white ring-slate-200 hover:ring-amber-300' : opt.id === question.item.id ? 'bg-emerald-100 ring-emerald-500' : 'animate-shake bg-rose-100 ring-rose-500';
               return (
-                <button key={opt.id} type="button" onClick={() => answer(opt)} className={`min-h-14 rounded-2xl px-4 py-3 text-base font-bold ring-2 transition active:scale-[0.98] ${cls}`}>
+                <button data-choice key={opt.id} type="button" onClick={() => answer(opt)} className={`min-h-14 rounded-2xl px-4 py-3 text-base font-bold ring-2 transition active:scale-[0.98] ${cls}`}>
                   {itemText(opt, lang).meaning}
                 </button>
               );

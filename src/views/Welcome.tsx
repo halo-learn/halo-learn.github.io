@@ -90,7 +90,7 @@ export function Welcome() {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-slate-50 px-6 py-10 text-center">
+    <main className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-slate-50 px-6 py-10 text-center">
       <img src={logoUrl} alt="" className="size-20 rounded-3xl shadow-lg" />
       <div className="space-y-1">
         <h1 className="text-4xl font-bold tracking-tight text-slate-900" dir="ltr" lang="en">
@@ -128,6 +128,6 @@ export function Welcome() {
           </button>
         ))}
       </div>
-    </div>
+    </main>
   );
 }

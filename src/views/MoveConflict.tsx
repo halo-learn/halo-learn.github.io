@@ -10,7 +10,7 @@ export function MoveConflict({ incoming, here, onBring, onKeep }: { incoming: nu
   const { tr } = useLang();
   const choice = 'flex min-h-16 w-full items-center gap-3 rounded-2xl p-4 text-start';
   return (
-    <div className="pt-safe grid min-h-dvh place-items-center bg-slate-50 px-4 py-8" data-testid="move-conflict">
+    <main className="pt-safe grid min-h-dvh place-items-center bg-slate-50 px-4 py-8" data-testid="move-conflict">
       <div className="w-full max-w-md space-y-4">
         <img src={logoUrl} alt="" className="size-14 rounded-2xl" />
         <h1 className="text-2xl font-black text-slate-900">{tr('איזו התקדמות לשמור?', 'Which progress should we keep?')}</h1>
@@ -39,6 +39,6 @@ export function MoveConflict({ incoming, here, onBring, onKeep }: { incoming: nu
           </span>
         </button>
       </div>
-    </div>
+    </main>
   );
 }

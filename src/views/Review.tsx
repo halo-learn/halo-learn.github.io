@@ -64,7 +64,7 @@ export function Review({ lang, section, navigate }: Props) {
   const exit = app.unset ? undefined : () => navigate('map', true);
 
   return (
-    <div dir={ui === 'he' ? 'rtl' : 'ltr'} lang={ui === 'cnr' ? 'sr-Latn-ME' : ui} className="mx-auto min-h-dvh w-full max-w-3xl px-4 pt-4 pb-16">
+    <main dir={ui === 'he' ? 'rtl' : 'ltr'} lang={ui === 'cnr' ? 'sr-Latn-ME' : ui} className="mx-auto min-h-dvh w-full max-w-3xl px-4 pt-4 pb-16">
       {isReviewLang(lang) ? (
         <ReviewPage key={lang} lang={lang} sectionId={section} ui={ui} setUi={setUi} t={t} navigate={navigate} onExit={exit} />
       ) : (
@@ -86,7 +86,7 @@ export function Review({ lang, section, navigate }: Props) {
           </div>
         </>
       )}
-    </div>
+    </main>
   );
 }
 

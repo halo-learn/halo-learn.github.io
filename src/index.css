@@ -241,3 +241,31 @@ h2.font-black,
     display: none;
   }
 }
+
+/* Answer numbers for the keyboard on a computer (hooks/useAnswerKeys: 1–9 pick an answer). */
+@media (hover: hover) and (pointer: fine) {
+  body,
+  [data-choice-scope] {
+    counter-reset: choice;
+  }
+  [data-choice] {
+    position: relative;
+    counter-increment: choice;
+  }
+  [data-choice]::after {
+    content: counter(choice);
+    position: absolute;
+    inset-block-start: -0.5rem;
+    inset-inline-end: -0.4rem;
+    min-width: 1.25rem;
+    height: 1.25rem;
+    padding: 0 0.25rem;
+    border-radius: 0.375rem;
+    border: 1px solid var(--color-slate-300);
+    background: var(--color-slate-50);
+    color: var(--color-slate-500);
+    font: 600 0.6875rem/1.15rem var(--font-mono);
+    text-align: center;
+    pointer-events: none;
+  }
+}

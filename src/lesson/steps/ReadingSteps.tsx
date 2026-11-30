@@ -96,7 +96,7 @@ export function AssembleStep({ step, answered, onAnswered }: StepProps<AssembleS
         {step.bank.map((word, idx) => {
           const used = chosen.includes(idx);
           return (
-            <button
+            <button data-choice
               key={idx}
               type="button"
               disabled={used || answered}
@@ -174,7 +174,7 @@ export function FillBlankStep({ step, answered, onAnswered }: StepProps<FillStep
       </p>
       <div dir="ltr" className="grid grid-cols-2 gap-2">
         {step.options.map((opt) => (
-          <button
+          <button data-choice
             key={opt}
             type="button"
             disabled={answered}
@@ -220,7 +220,7 @@ export function ChooseSpellingStep({ step, answered, onAnswered }: StepProps<Spe
       <ContextBox itemId={item.id} />
       <div dir="ltr" className="grid gap-2">
         {step.options.map((opt) => (
-          <button
+          <button data-choice
             key={opt}
             type="button"
             disabled={answered}

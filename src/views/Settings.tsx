@@ -1,6 +1,6 @@
 import { COURSE_INFO as C } from '../lib/course';
-import { useRef, useState } from 'react';
-import { Download, FileJson, Languages, Mic, Moon, RotateCcw, Signal, Smartphone, SpellCheck, Target, Upload, UserRound, Vibrate, Volume2 } from 'lucide-react';
+import { useRef, useState, useSyncExternalStore } from 'react';
+import { Download, FileJson, Languages, Mic, MonitorDown, Moon, RotateCcw, Signal, Smartphone, SpellCheck, Target, Upload, UserRound, Vibrate, Volume2 } from 'lucide-react';
 import { REVIEW_LANGS } from '../lib/review';
 import { ReviewLink } from './Review';
 import { ReminderCard } from './Progress';
@@ -16,6 +16,7 @@ import { CaptureModeSetting } from '../components/CaptureModeSetting';
 import { isStandaloneBuild } from '../lib/env';
 
 import { saveBackup } from '../lib/keepProgress';
+import { canInstall, promptInstall, subscribeInstall } from '../lib/install';
 import { useProgress } from '../state/ProgressContext';
 import { StandaloneDownload } from '../components/StandaloneDownload';
 import { LangSwitch } from '../components/TopBar';
@@ -28,6 +29,7 @@ export function Settings() {
   const fileRef = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
+  const installable = useSyncExternalStore(subscribeInstall, canInstall, () => false);
 
   const backup = () => {
     saveBackup(exportJson());
@@ -73,6 +75,20 @@ export function Settings() {
           {tr('לכל שפה התקדמות משלה – אפשר לעבור ביניהן בכל רגע בלי לאבד כלום.', 'Each language keeps its own progress – switch any time without losing anything.')}
         </p>
       </section>
+
+      {installable && (
+        <section className={card} data-testid="install-settings">
+          <h3 className="flex items-center gap-2 font-bold">
+            <MonitorDown className="size-5 text-brand-600" /> {tr('התקנה כאפליקציה', 'Install as an app')}
+          </h3>
+          <p className="text-sm text-slate-600">
+            {tr('Halo תיפתח כמו אפליקציה, בלי שורת כתובת, וגם בלי אינטרנט.', 'Halo opens like an app, without the address bar, even without internet.')}
+          </p>
+          <button type="button" onClick={() => void promptInstall()} className={`${btn} w-full bg-brand-600 text-white`}>
+            {tr('להתקין', 'Install')}
+          </button>
+        </section>
+      )}
 
       {C.id === 'en' && (
         <section className={card} data-testid="placement-settings">

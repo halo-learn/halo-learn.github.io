@@ -1,13 +1,15 @@
-import { useState } from 'react';
-import { Download, Share, ShieldCheck } from 'lucide-react';
+import { useState, useSyncExternalStore } from 'react';
+import { Download, MonitorDown, Share, ShieldCheck } from 'lucide-react';
 import { useLang } from '../i18n/LangContext';
 import { backupDue, homeScreenDone, homeScreenDue, homeScreenLater, saveBackup, snoozeBackup } from '../lib/keepProgress';
+import { canInstall, installDue, installLater, promptInstall, subscribeInstall } from '../lib/install';
 import { useProgress } from '../state/ProgressContext';
 
 /**
- * Two reminders on the map that keep the learner's progress safe: on an iPhone in Safari, add Halo to
- * the Home Screen (Safari clears a site's data after a week away); everywhere, save a backup once a
- * month after a few lessons. Each can be put off.
+ * Reminders on the map that keep the learner's progress safe: on an iPhone in Safari, add Halo to the
+ * Home Screen (Safari clears a site's data after a week away); where the browser offers it (Android,
+ * computers), install Halo as an app; everywhere, save a backup once a month after a few lessons.
+ * Each can be put off.
  */
 export function KeepProgress() {
   const { tr } = useLang();
@@ -15,6 +17,7 @@ export function KeepProgress() {
   const [, refresh] = useState(0);
   const lessons = Object.keys(state.lessons).length;
   const bump = () => refresh((n) => n + 1);
+  const installable = useSyncExternalStore(subscribeInstall, canInstall, () => false);
 
   if (lessons > 0 && homeScreenDue()) {
     return (
@@ -46,6 +49,28 @@ export function KeepProgress() {
             {tr('אחר כך', 'Later')}
           </button>
         </div>
+      </section>
+    );
+  }
+
+  if (lessons > 0 && installable && installDue()) {
+    return (
+      <section className="flex flex-wrap items-center gap-3 rounded-2xl bg-white p-3.5 ring-1 ring-slate-200/80" data-testid="keep-install">
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-700">
+          <MonitorDown className="size-5" aria-hidden />
+        </span>
+        <p className="min-w-0 flex-1 basis-48 text-sm leading-relaxed text-slate-700">
+          <strong className="block text-slate-900">{tr('להתקין את Halo', 'Install Halo')}</strong>
+          {tr('היא תיפתח כמו אפליקציה, בלי שורת כתובת, וגם בלי אינטרנט.', 'It opens like an app, without the address bar, even without internet.')}
+        </p>
+        <span className="flex gap-1.5">
+          <button type="button" onClick={() => void promptInstall().then(bump)} className="flex min-h-11 items-center gap-1.5 rounded-xl bg-brand-600 px-3 text-sm font-bold text-white">
+            {tr('להתקין', 'Install')}
+          </button>
+          <button type="button" onClick={() => (installLater(), bump())} className="min-h-11 rounded-xl px-2.5 text-sm text-slate-500 hover:bg-slate-100">
+            {tr('לא עכשיו', 'Not now')}
+          </button>
+        </span>
       </section>
     );
   }

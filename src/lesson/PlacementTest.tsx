@@ -12,6 +12,7 @@ import { PLACEMENT_PASS, PLACEMENT_QUESTIONS, STAGE_LABELS, buildPlacementUnit, 
 import { renderStep } from './LessonPlayer';
 import { PolishSyllables } from '../components/PolishSyllables';
 import type { StepResult } from './types';
+import { useAnswerKeys } from '../hooks/useAnswerKeys';
 
 /**
  * Placement test: unit after unit from the first, a few listening and reading questions each (no
@@ -39,6 +40,8 @@ export function PlacementTest({ onClose, onOpenLesson }: Props) {
   const [q, setQ] = useState(0);
   const [answers, setAnswers] = useState<boolean[]>([]);
   const [result, setResult] = useState<StepResult | null>(null);
+  // On a computer: 1–9 picks an answer, Enter checks or continues.
+  useAnswerKeys();
   const [scores, setScores] = useState<UnitScore[]>([]);
   const [confirmExit, setConfirmExit] = useState(false);
 

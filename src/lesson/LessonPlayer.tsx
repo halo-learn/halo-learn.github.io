@@ -18,6 +18,7 @@ import { RecallStep } from './steps/RecallStep';
 import { WritingStep } from './steps/WritingStep';
 import type { StepResult } from './types';
 import { haptic } from '../lib/haptics';
+import { useAnswerKeys } from '../hooks/useAnswerKeys';
 
 export const PRACTICE_LESSON_ID = 'practice';
 
@@ -98,6 +99,13 @@ export function LessonPlayer({ lessonId, onClose, onOpenTest }: Props) {
 
   const advanceRef = useRef(next);
   advanceRef.current = next;
+
+  // On a computer: 1–9 picks an answer, Enter checks or continues.
+  useAnswerKeys(scrollRef, () => {
+    if (!result) return false;
+    advanceRef.current();
+    return true;
+  });
 
   const onAnswered = useCallback(
     (r: StepResult) => {
@@ -230,7 +238,7 @@ export function LessonPlayer({ lessonId, onClose, onOpenTest }: Props) {
         )}
       </header>
 
-      <div ref={scrollRef} className="flex-1 overflow-y-auto overscroll-contain">
+      <div ref={scrollRef} data-choice-scope className="flex-1 overflow-y-auto overscroll-contain">
         <div key={step?.key} className="animate-pop-in mx-auto max-w-2xl px-4 pt-4 pb-40">
           {step && renderStep(step, !!result, onAnswered)}
         </div>

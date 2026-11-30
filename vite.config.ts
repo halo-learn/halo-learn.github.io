@@ -89,6 +89,13 @@ export default defineConfig(({ mode }) => {
           scope: './',
           display: 'standalone',
           orientation: 'portrait',
+          categories: ['education'],
+          // Long-press the app icon (Android, Windows) to jump straight to a tab.
+          shortcuts: [
+            { name: 'How do I say…?', short_name: 'Say it', url: './#/say' },
+            { name: 'My words', short_name: 'Words', url: './#/vocab' },
+            { name: 'Conversation', short_name: 'Talk', url: './#/talk' },
+          ],
           background_color: '#f5f6f8',
           theme_color: '#f5f6f8',
           icons: [
@@ -107,7 +114,7 @@ export default defineConfig(({ mode }) => {
           // The phrase pictures (public/pictures, under 1 MB together) are precached, so cards keep them offline.
           globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2,webp}'],
           // The standalone HTML is a download, not part of the app shell.
-          globIgnores: ['**/polish-learn-standalone.html'],
+          globIgnores: ['**/polish-learn-standalone.html', '**/og.png'],
           maximumFileSizeToCacheInBytes: 5_000_000,
           // Natural-voice clips are not precached (several MB): each is cached the first time it plays,
           // or all at once from Settings → "Save the voice for offline use".
