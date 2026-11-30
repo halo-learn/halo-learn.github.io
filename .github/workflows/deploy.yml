@@ -31,6 +31,10 @@ jobs:
       - run: npm run build
         env:
           BASE_PATH: ${{ endsWith(github.event.repository.name, '.github.io') && '/' || format('/{0}/', github.event.repository.name) }}
+      # The old address (hanan87.github.io/learn) only forwards to Halo's own address, carrying the
+      # learner's data (bridge/). Its pictures, voice clips and standalone file stay for old downloads.
+      - if: github.repository == 'hanan87/learn'
+        run: cp bridge/index.html bridge/sw.js dist/
       - run: touch dist/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
