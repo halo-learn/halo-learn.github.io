@@ -67,7 +67,7 @@ export function BadgeTile({ badge }: { badge: BadgeStatus }) {
         <Icon className="size-6" aria-hidden />
       </span>
       <span className="text-sm leading-tight font-bold text-slate-900">{text.title}</span>
-      <span className="flex gap-1" aria-label={tr(`דרגה ${badge.level} מתוך ${badge.tiers.length}`, `Level ${badge.level} of ${badge.tiers.length}`)}>
+      <span className="flex gap-1" role="img" aria-label={tr(`דרגה ${badge.level} מתוך ${badge.tiers.length}`, `Level ${badge.level} of ${badge.tiers.length}`)}>
         {badge.tiers.map((t, i) => (
           <span key={t} className={`size-1.5 rounded-full ${i < badge.level ? 'bg-amber-500' : 'bg-slate-300'}`} />
         ))}

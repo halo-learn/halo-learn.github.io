@@ -48,6 +48,7 @@ const TAB_IDS = TABS.map((t) => t.id);
  *   #/lab/group/<groupId>                      – Sound Lab opened on a contrast group
  *   #/lesson/<lessonId>                        – full-screen lesson
  *   #/lesson/practice                          – personalized reinforcement lesson
+ *   #/lesson/practice-listen | practice-speak  – listening / speaking practice from learned words
  *   #/lesson/test-<unitId>                     – end-of-unit test (intro, questions, result and certificate)
  *   #/handsfree/<map|vocab>                    – audio-only trainer
  *   #/story/<storyId>                          – mini story
@@ -114,7 +115,7 @@ export function App() {
       <LessonPlayer
         key={segments[1]}
         lessonId={segments[1]}
-        onClose={() => navigate(segments[1] === 'practice' ? 'vocab' : 'map', true)}
+        onClose={() => navigate(segments[1]?.startsWith('practice') ? 'vocab' : 'map', true)}
         onOpenTest={(unitId) => navigate(`lesson/test-${unitId}`, true)}
       />
     );
@@ -148,6 +149,7 @@ export function App() {
         {tab === 'vocab' && <VocabReview
             onOpenItem={openItem}
             onStartPractice={() => navigate('lesson/practice')}
+            onStartFocus={(focus) => navigate(`lesson/practice-${focus}`)}
             onOpenSoundGroup={(g) => navigate(`lab/group/${g}`)}
             onOpenHandsFree={() => navigate('handsfree/vocab')}
             onOpenBlitz={() => navigate('blitz')}

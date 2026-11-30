@@ -8,7 +8,7 @@ import { stopSpeaking } from '../lib/tts';
 import { useMic } from '../state/MicContext';
 import { XP, useProgress } from '../state/ProgressContext';
 import { LessonComplete, type LessonStart } from './LessonComplete';
-import { STAGE_LABELS, buildLesson, buildReinforcementLesson, buildUnitTest, type LessonStep } from './buildLesson';
+import { STAGE_LABELS, buildFocusPractice, buildLesson, buildReinforcementLesson, buildUnitTest, type LessonStep, type PracticeFocus } from './buildLesson';
 import { TestIntro, TestResult } from './UnitTestScreens';
 import { LearnStep } from './steps/LearnStep';
 import { HearWordStep, LetterLearnStep, LetterSoundStep, ReadWordStep } from './steps/LetterSteps';
@@ -21,6 +21,8 @@ import { haptic } from '../lib/haptics';
 import { useAnswerKeys } from '../hooks/useAnswerKeys';
 
 export const PRACTICE_LESSON_ID = 'practice';
+/** Practice of one skill from the words tab (#/lesson/practice-listen, #/lesson/practice-speak). */
+export const FOCUS_LESSON_IDS: Record<string, PracticeFocus> = { 'practice-listen': 'listen', 'practice-speak': 'speak' };
 
 interface Props {
   /** A course lesson id (e.g. "u1-L1"), "practice" for the personalized reinforcement lesson, or "test-<unitId>" for a unit test. */
@@ -32,7 +34,8 @@ interface Props {
 
 /** Full-screen lesson runner with a top progress bar and a feedback footer. */
 export function LessonPlayer({ lessonId, onClose, onOpenTest }: Props) {
-  const isPractice = lessonId === PRACTICE_LESSON_ID;
+  const focus = FOCUS_LESSON_IDS[lessonId] as PracticeFocus | undefined;
+  const isPractice = lessonId === PRACTICE_LESSON_ID || !!focus;
   const testUnit = lessonId.startsWith('test-') ? UNITS.find((u) => `test-${u.id}` === lessonId) : undefined;
   const isTest = lessonId.startsWith('test-');
   const lesson = isPractice || isTest ? undefined : getLesson(lessonId);
@@ -40,7 +43,7 @@ export function LessonPlayer({ lessonId, onClose, onOpenTest }: Props) {
   const { tr, loc } = useLang();
   const mic = useMic();
   // Steps are built once when the lesson opens, so new results do not reshuffle a running lesson.
-  const build = () => (isPractice ? buildReinforcementLesson(progress.state) : testUnit ? buildUnitTest(testUnit.id) : lesson ? buildLesson(lesson) : []);
+  const build = () => (focus ? buildFocusPractice(progress.state, focus) : isPractice ? buildReinforcementLesson(progress.state) : testUnit ? buildUnitTest(testUnit.id) : lesson ? buildLesson(lesson) : []);
   const [queue, setQueue] = useState<LessonStep[]>(build);
   // A unit test opens on its intro screen; its score is kept for the result screen.
   const [started, setStarted] = useState(!isTest);
@@ -136,7 +139,13 @@ export function LessonPlayer({ lessonId, onClose, onOpenTest }: Props) {
     return (
       <div className="fixed inset-0 z-50 grid place-items-center bg-white p-6 text-center">
         <div className="space-y-3">
-          <p>{isPractice ? tr('אין עדיין מספיק נתונים לאימון חיזוק.', 'Not enough history yet for a reinforcement session.') : tr('השיעור לא נמצא.', 'Lesson not found.')}</p>
+          <p>
+            {focus
+              ? tr('למדו קודם עוד כמה מילים בשיעורים.', 'Learn a few more words in the lessons first.')
+              : isPractice
+                ? tr('אין עדיין מספיק נתונים לאימון חיזוק.', 'Not enough history yet for a reinforcement session.')
+                : tr('השיעור לא נמצא.', 'Lesson not found.')}
+          </p>
           <button type="button" onClick={onClose} className="rounded-xl bg-brand-600 px-4 py-2 text-white">
             {tr('חזרה', 'Back')}
           </button>
@@ -149,7 +158,11 @@ export function LessonPlayer({ lessonId, onClose, onOpenTest }: Props) {
     ? `${tr('יחידה', 'Unit')} ${testUnit.order} · ${tr('מבחן סוף יחידה', 'Unit test')}`
     : lesson
       ? `${tr('יחידה', 'Unit')} ${getUnit(lesson.unitId).order} · ${tr('שיעור', 'Lesson')} ${lesson.number}`
-      : tr('אימון חיזוק מותאם אישית', 'Personalized reinforcement');
+      : focus === 'listen'
+        ? tr('תרגול שמיעה', 'Listening practice')
+        : focus === 'speak'
+          ? tr('תרגול דיבור', 'Speaking practice')
+          : tr('אימון חיזוק מותאם אישית', 'Personalized reinforcement');
   const pct = done ? 100 : Math.min(100, (index / Math.max(queue.length, baseLength)) * 100);
 
   const restartTest = () => {
@@ -214,13 +227,13 @@ export function LessonPlayer({ lessonId, onClose, onOpenTest }: Props) {
             <X className="size-5" />
           </button>
           {testUnit ? (
-            <div className="grid flex-1 gap-[3px]" style={{ gridTemplateColumns: `repeat(${queue.length}, minmax(0, 1fr))` }} role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} data-testid="test-progress">
+            <div className="grid flex-1 gap-[3px]" style={{ gridTemplateColumns: `repeat(${queue.length}, minmax(0, 1fr))` }} role="progressbar" aria-label={tr('התקדמות בשיעור', 'Lesson progress')} aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} data-testid="test-progress">
               {queue.map((s) => (
                 <span key={s.key} className={`h-2 rounded-full ${graded[s.key] === true ? 'bg-emerald-500' : graded[s.key] === false ? 'bg-rose-500' : s.key === step?.key && result ? 'bg-slate-400' : 'bg-slate-200'}`} />
               ))}
             </div>
           ) : (
-            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-200" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
+            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-200" role="progressbar" aria-label={tr('התקדמות בשיעור', 'Lesson progress')} aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
               <div className="h-full rounded-full bg-brand-600 transition-all duration-500" style={{ width: `${pct}%` }} />
             </div>
           )}
@@ -230,7 +243,11 @@ export function LessonPlayer({ lessonId, onClose, onOpenTest }: Props) {
         </div>
         {step && (
           <p className="mx-auto max-w-2xl px-4 pb-2 text-xs font-bold tracking-wide text-brand-700">
-            {isPractice && <span className="text-indigo-600">{tr('אימון חיזוק · ', 'Reinforcement · ')}</span>}
+            {isPractice && (
+              <span className="text-indigo-600">
+                {focus === 'listen' ? tr('תרגול שמיעה · ', 'Listening practice · ') : focus === 'speak' ? tr('תרגול דיבור · ', 'Speaking practice · ') : tr('אימון חיזוק · ', 'Reinforcement · ')}
+              </span>
+            )}
             {testUnit && <span>{`${tr('מבחן יחידה', 'Unit test')} ${testUnit.order} · `}</span>}
             {loc(STAGE_LABELS[step.kind])}
             {step.key.endsWith('-retry') && tr(' · חזרה על טעות', ' · retry')}

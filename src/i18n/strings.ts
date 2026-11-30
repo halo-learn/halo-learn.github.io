@@ -821,6 +821,20 @@ const ROWS: Row[] = [
   ['Speed Blitz', 'Błyskawica', 'Munja'],
   ['Best Speed Blitz score', 'Rekord w Błyskawicy', 'Rekord u Munji'],
 
+  // --- Listening and speaking practice (views/VocabReview, lesson/LessonPlayer) ---
+  ['Listening practice', 'Ćwiczenie słuchania', 'Vježba slušanja'],
+  ['Speaking practice', 'Ćwiczenie mówienia', 'Vježba govora'],
+  ['Listening practice · ', 'Ćwiczenie słuchania · ', 'Vježba slušanja · '],
+  ['Speaking practice · ', 'Ćwiczenie mówienia · ', 'Vježba govora · '],
+  ['{} listening questions from your words', '{1} pytań ze słuchu z Twoich słów', '{1} pitanja slušanja iz vaših riječi'],
+  ['Say {} phrases from memory', 'Powiedz z pamięci {1} zwrotów', 'Recite napamet {1} fraza'],
+  ['Opens after the first lesson', 'Otworzy się po pierwszej lekcji', 'Otvara se nakon prve lekcije'],
+  ['Learn a few more words in the lessons first.', 'Najpierw naucz się w lekcjach kilku słów więcej.', 'Prvo naučite još nekoliko riječi u lekcijama.'],
+  ['Practice', 'Ćwicz', 'Vježbaj'],
+  ['Lesson progress', 'Postęp lekcji', 'Napredak lekcije'],
+  ['Share my progress', 'Udostępnij moje postępy', 'Podijelite moj napredak'],
+  ['Learn a language for free, no account, no ads', 'Ucz się języka za darmo, bez konta i bez reklam', 'Učite jezik besplatno, bez naloga i bez reklama'],
+
   // --- Free conversation (views/FreeChat, views/Roleplay) ---
   ['Free conversation', 'Swobodna rozmowa', 'Slobodan razgovor'],
   ['Talk with a conversation partner about anything you like. They keep to what you have already learned.', 'Rozmawiaj z rozmówcą, o czym chcesz. Dopasowuje się do tego, co już znasz.', 'Razgovarajte sa sagovornikom o čemu god želite. Prilagođava se onome što ste već naučili.'],

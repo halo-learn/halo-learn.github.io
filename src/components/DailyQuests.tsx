@@ -1,4 +1,4 @@
-import { BookOpen, BookOpenCheck, CheckCircle2, Ear, GraduationCap, ListChecks, MessagesSquare, Mic, Star, Zap, type LucideIcon } from 'lucide-react';
+import { BookOpen, BookOpenCheck, CheckCircle2, ChevronLeft, ChevronRight, Ear, GraduationCap, ListChecks, MessagesSquare, Mic, Star, Zap, type LucideIcon } from 'lucide-react';
 import { useLang } from '../i18n/LangContext';
 import { QUEST_BONUS, QUEST_TARGET, questProgress, questsOf, type QuestKind } from '../lib/quests';
 import { useProgress } from '../state/ProgressContext';
@@ -13,6 +13,15 @@ const QUEST_ICON: Record<QuestKind, LucideIcon> = {
   listen: Ear,
   story: BookOpen,
   talk: MessagesSquare,
+};
+
+/** Where to go for a quest that has its own practice (the others are done in lessons). */
+const QUEST_LINK: Partial<Record<QuestKind, string>> = {
+  listen: '#/lesson/practice-listen',
+  speak: '#/lesson/practice-speak',
+  review: '#/vocab',
+  story: '#/talk',
+  talk: '#/talk',
 };
 
 /** Keeps "+20 XP" in reading order inside Hebrew text (a left-to-right isolate). */
@@ -47,9 +56,10 @@ export function useQuestLabel() {
 
 /** Today's three quests with their progress; on the map after the first lesson, and on the progress page. */
 export function DailyQuests() {
-  const { tr } = useLang();
+  const { tr, lang } = useLang();
   const { state } = useProgress();
   const label = useQuestLabel();
+  const Go = lang === 'he' ? ChevronLeft : ChevronRight;
   const day = questsOf(state);
 
   return (
@@ -68,8 +78,9 @@ export function DailyQuests() {
           const target = QUEST_TARGET[kind];
           const done = value >= target;
           const Icon = done ? CheckCircle2 : QUEST_ICON[kind];
-          return (
-            <li key={kind} className="flex items-center gap-3" data-testid={`quest-${kind}`} data-done={done}>
+          const link = done ? undefined : QUEST_LINK[kind];
+          const row = (
+            <>
               <span className={`grid size-9 shrink-0 place-items-center rounded-xl ${done ? 'bg-emerald-50 text-emerald-600' : 'bg-brand-50 text-brand-700'}`}>
                 <Icon className="size-[18px]" aria-hidden />
               </span>
@@ -82,6 +93,18 @@ export function DailyQuests() {
               <span className="w-11 shrink-0 text-end text-xs font-bold text-slate-500 tabular-nums" dir="ltr">
                 {value}/{target}
               </span>
+            </>
+          );
+          return (
+            <li key={kind} data-testid={`quest-${kind}`} data-done={done}>
+              {link ? (
+                <a href={link} className="-mx-2 flex min-h-11 items-center gap-3 rounded-xl px-2 hover:bg-slate-50" data-testid={`quest-go-${kind}`}>
+                  {row}
+                  <Go className="size-4 shrink-0 text-slate-400" aria-hidden />
+                </a>
+              ) : (
+                <div className="flex items-center gap-3">{row}</div>
+              )}
             </li>
           );
         })}

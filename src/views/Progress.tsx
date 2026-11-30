@@ -23,6 +23,7 @@ import { CAN_DO } from '../data/canDo';
 import { Medal } from '../components/Certificate';
 import { BadgesCard } from '../components/Badges';
 import { DailyQuests } from '../components/DailyQuests';
+import { ShareProgress } from '../components/ShareProgress';
 import { UNITS } from '../data';
 import { LESSONS, lessonsOfUnit } from '../data/lessons';
 import { unitText } from '../data/types';
@@ -60,6 +61,7 @@ export function ProgressPage({ onOpenCertificate }: { onOpenCertificate: (unitId
     <div className="space-y-4 pt-2" data-testid="progress-page">
       <h2 className="text-xl font-black">{tr('ההתקדמות שלי', 'My progress')}</h2>
       <StreakCard />
+      <ShareProgress />
       <DailyQuests />
       <CalendarCard />
       <BadgesCard />
@@ -281,7 +283,7 @@ function CalendarCard() {
               data-state={s}
               aria-label={label[s] ? `${name}: ${label[s]}` : name}
               title={label[s] || undefined}
-              className={`relative grid aspect-square place-items-center rounded-lg tabular-nums ${DAY_STYLE[s]} ${future ? 'opacity-40' : ''} ${key === today ? 'ring-2 ring-brand-500' : ''}`}
+              className={`relative grid aspect-square place-items-center rounded-lg tabular-nums ${DAY_STYLE[s]} ${future ? 'opacity-80' : ''} ${key === today ? 'ring-2 ring-brand-500' : ''}`}
             >
               {s === 'freeze' ? <Snowflake className="size-4" aria-hidden /> : s === 'vacation' ? <TreePalm className="size-4" aria-hidden /> : i + 1}
             </li>

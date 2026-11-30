@@ -2,7 +2,7 @@
 
 > Free language courses from zero: Polish, Montenegrin, English and Hebrew, for Hebrew, English, Polish and Montenegrin speakers. No account and no ads; the learner's progress stays on their own device.
 
-Halo is a web app (a PWA that can be installed). Each course has units of short lessons: learning cards with natural recorded voices, listening and picture questions, building sentences, writing and speaking with a pronunciation score. It also has a sound lab for hard sounds, mini stories, voice roleplays, a free conversation partner (18+), spaced-repetition review, a 60-second speed game, daily quests, badges, unit tests with certificates, and a placement test for English.
+Halo is a web app (a PWA that can be installed). Each course has units of short lessons: learning cards with natural recorded voices, listening and picture questions, building sentences, writing and speaking with a pronunciation score. It also has a sound lab for hard sounds, mini stories, voice roleplays, a free conversation partner (18+), spaced-repetition review, listening and speaking practice from the learned words, a 60-second speed game, daily quests, badges, unit tests with certificates, and a placement test for English.
 
 - [The app](https://halo-learn.github.io/): course map, lessons and practice
 - [About and privacy](https://halo-learn.github.io/#/about): what stays on the device and what is sent to which service

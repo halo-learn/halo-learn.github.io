@@ -400,6 +400,33 @@ export const STEP_SKILL: Record<LessonStep['kind'], TestSkill | null> = {
   recall: 'speak',
 };
 
+/** Questions in a focused practice of one skill (the words tab: listening and speaking practice). */
+export const FOCUS_PRACTICE = { listen: 8, speak: 5 } as const;
+export type PracticeFocus = keyof typeof FOCUS_PRACTICE;
+/** Learned course words needed before each practice opens (listening needs answer choices). */
+export const FOCUS_MIN_WORDS: Record<PracticeFocus, number> = { listen: 4, speak: 3 };
+
+/**
+ * A short practice of one skill from the learner's learned words, as in other apps' practice tabs:
+ * listening – 8 questions (the first that can be one with pictures), the weakest words first;
+ * speaking – 5 phrases to say from memory, the ones never said or said worst first.
+ * Ties are random, so each session differs.
+ */
+export function buildFocusPractice(state: ProgressState, focus: PracticeFocus): LessonStep[] {
+  const learned = shuffle(Object.entries(state.items))
+    .map(([id, p]) => ({ item: getItem(id), p }))
+    .filter((x): x is { item: LearningItem; p: (typeof state.items)[string] } => !!x.item && !x.item.custom && x.p.learned);
+  if (learned.length < FOCUS_MIN_WORDS[focus]) return [];
+  if (focus === 'listen') {
+    const items = learned.sort((a, b) => itemWeakness(b.p) - itemWeakness(a.p)).slice(0, FOCUS_PRACTICE.listen).map((x) => x.item);
+    return listeningSteps(items);
+  }
+  return learned
+    .sort((a, b) => (a.p.pronAvg ?? -1) - (b.p.pronAvg ?? -1))
+    .slice(0, FOCUS_PRACTICE.speak)
+    .map(({ item }) => ({ kind: 'recall', key: `recall-${item.id}`, itemId: item.id }));
+}
+
 export const REINFORCEMENT_SIZE = 8;
 
 /**

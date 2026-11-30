@@ -1,5 +1,5 @@
 import { COURSE_INFO as C } from '../lib/course';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import {
   AlertTriangle,
   ArrowLeftRight,
@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   ChevronDown,
   Dumbbell,
+  Ear,
   Eye,
   Layers,
   Maximize2,
@@ -36,6 +37,7 @@ import { speak } from '../lib/tts';
 import { masteryOf, needsPractice, SRS_INTERVALS, summarizeSounds, useProgress } from '../state/ProgressContext';
 import { AddWordForm } from './AddWordForm';
 import { ItemPicture } from '../components/ItemPicture';
+import { FOCUS_MIN_WORDS, FOCUS_PRACTICE, type PracticeFocus } from '../lesson/buildLesson';
 
 type Direction = 'native-pl' | 'pl-native';
 type Filter = 'learned' | 'practice' | 'mine' | 'all';
@@ -43,12 +45,14 @@ type Filter = 'learned' | 'practice' | 'mine' | 'all';
 interface Props {
   onOpenItem: (id: string) => void;
   onStartPractice: () => void;
+  /** Listening or speaking practice from the learned words. */
+  onStartFocus: (focus: PracticeFocus) => void;
   onOpenSoundGroup: (groupId: string) => void;
   onOpenHandsFree: () => void;
   onOpenBlitz: () => void;
 }
 
-export function VocabReview({ onOpenItem, onStartPractice, onOpenSoundGroup, onOpenHandsFree, onOpenBlitz }: Props) {
+export function VocabReview({ onOpenItem, onStartPractice, onStartFocus, onOpenSoundGroup, onOpenHandsFree, onOpenBlitz }: Props) {
   const { dueItemIds, state } = useProgress();
   const { tr } = useLang();
   const [session, setSession] = useState<string[] | null>(null);
@@ -115,6 +119,24 @@ export function VocabReview({ onOpenItem, onStartPractice, onOpenSoundGroup, onO
             </span>
           </span>
         </button>
+        <FocusButton
+          focus="listen"
+          learned={learnedIds.length}
+          onClick={() => onStartFocus('listen')}
+          icon={<Ear className="size-5" />}
+          tone="bg-sky-600"
+          title={tr('תרגול שמיעה', 'Listening practice')}
+          subtitle={tr(`${FOCUS_PRACTICE.listen} שאלות שמיעה מהמילים שלמדתם`, `${FOCUS_PRACTICE.listen} listening questions from your words`)}
+        />
+        <FocusButton
+          focus="speak"
+          learned={learnedIds.length}
+          onClick={() => onStartFocus('speak')}
+          icon={<Mic className="size-5" />}
+          tone="bg-emerald-600"
+          title={tr('תרגול דיבור', 'Speaking practice')}
+          subtitle={tr(`${FOCUS_PRACTICE.speak} ביטויים לומר בעל פה`, `Say ${FOCUS_PRACTICE.speak} phrases from memory`)}
+        />
         <HandsFreeButton onClick={onOpenHandsFree} subtitle={tr('חזרה קולית על המילים שלמדתם – החלשות קודם.', 'Audio review of your learned words – weakest first.')} />
       </div>
 
@@ -453,5 +475,26 @@ function WordCard({ item, open, onToggle, onOpenItem, learned }: { item: Learnin
         </div>
       )}
     </li>
+  );
+}
+
+/** A practice of one skill (lesson/buildLesson buildFocusPractice); it opens once enough words are learned. */
+function FocusButton({ focus, learned, onClick, icon, tone, title, subtitle }: { focus: PracticeFocus; learned: number; onClick: () => void; icon: ReactNode; tone: string; title: string; subtitle: string }) {
+  const { tr } = useLang();
+  const open = learned >= FOCUS_MIN_WORDS[focus];
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={!open}
+      className="group flex items-center gap-3.5 rounded-2xl bg-white p-4 text-start ring-1 ring-slate-200 transition hover:ring-slate-300 active:scale-[0.99] disabled:opacity-60"
+      data-testid={`practice-${focus}`}
+    >
+      <span className={`grid size-11 shrink-0 place-items-center rounded-xl text-white ${open ? tone : 'bg-slate-400'}`}>{icon}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block font-semibold text-slate-900">{title}</span>
+        <span className="block text-sm text-slate-500">{open ? subtitle : tr('נפתח אחרי השיעור הראשון', 'Opens after the first lesson')}</span>
+      </span>
+    </button>
   );
 }
