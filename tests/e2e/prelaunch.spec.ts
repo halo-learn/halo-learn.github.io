@@ -19,7 +19,7 @@ test('the welcome screen says what Halo is, and About opens before choosing a la
   await expect(page).toHaveURL(/#\/about$/);
   const about = page.getByTestId('about');
   await expect(about.getByTestId('about-data')).toContainText('Gemini');
-  await expect(about.getByTestId('about-feedback')).toHaveAttribute('href', 'https://github.com/hanan87/learn/issues');
+  await expect(about.getByTestId('about-feedback')).toHaveAttribute('href', 'https://github.com/halo-learn/halo-learn.github.io/issues');
   await about.getByRole('button', { name: /חזרה|Back/ }).click();
   await expect(page.getByTestId('welcome-trust')).toBeVisible();
   expectNoErrors(errors);

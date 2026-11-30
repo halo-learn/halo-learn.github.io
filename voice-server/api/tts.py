@@ -20,6 +20,7 @@ from http.server import BaseHTTPRequestHandler
 import edge_tts
 
 ALLOWED_ORIGINS = {
+    "https://halo-learn.github.io",
     "https://hanan87.github.io",
     "http://localhost:5173",
     "http://localhost:4173",

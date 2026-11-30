@@ -5,7 +5,7 @@ import { LOCALES, useLang } from '../i18n/LangContext';
 import { versionLabel } from '../lib/pwaUpdate';
 
 /** Where people report a mistake or suggest something: the project's public issue page. */
-export const FEEDBACK_URL = 'https://github.com/hanan87/learn/issues';
+export const FEEDBACK_URL = 'https://github.com/halo-learn/halo-learn.github.io/issues';
 
 function Section({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
   return (

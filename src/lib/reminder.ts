@@ -8,7 +8,7 @@ import { todayKey } from './date';
  */
 
 /** Where the reminder's link points: this site, or the live site when the app runs from a downloaded file. */
-export const LIVE_APP_URL = 'https://hanan87.github.io/learn/';
+export const LIVE_APP_URL = 'https://halo-learn.github.io/';
 
 export function appUrl(): string {
   if (typeof location === 'undefined' || !location.protocol.startsWith('http')) return LIVE_APP_URL;

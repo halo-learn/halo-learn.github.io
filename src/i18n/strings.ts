@@ -770,6 +770,17 @@ const ROWS: Row[] = [
   ['Back up', 'Zrób kopię', 'Napravite kopiju'],
   ['Not now', 'Nie teraz', 'Ne sada'],
 
+  // --- Halo's own address: moving progress from the old one (views/MoveConflict) ---
+  ['Which progress should we keep?', 'Które postępy zachować?', 'Koji napredak da sačuvamo?'],
+  [
+    'Halo has a new address. There is progress both at the old address and here, and they differ. We will keep only the one you choose.',
+    'Halo ma nowy adres. Postępy są i pod starym adresem, i tutaj, i się różnią. Zachowamy tylko te, które wybierzesz.',
+    'Halo ima novu adresu. Napretka ima i na staroj adresi i ovdje, i razlikuju se. Sačuvaćemo samo onaj koji izaberete.',
+  ],
+  ['From the old address', 'Ze starego adresu', 'Sa stare adrese'],
+  ['What is here', 'To, co jest tutaj', 'Ono što je ovdje'],
+  ['Lessons completed', 'Ukończone lekcje', 'Završene lekcije'],
+
   // --- Free conversation (views/FreeChat, views/Roleplay) ---
   ['Free conversation', 'Swobodna rozmowa', 'Slobodan razgovor'],
   ['Talk with a conversation partner about anything you like. They keep to what you have already learned.', 'Rozmawiaj z rozmówcą, o czym chcesz. Dopasowuje się do tego, co już znasz.', 'Razgovarajte sa sagovornikom o čemu god želite. Prilagođava se onome što ste već naučili.'],

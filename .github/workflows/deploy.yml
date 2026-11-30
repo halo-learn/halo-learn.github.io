@@ -26,10 +26,11 @@ jobs:
       - run: npm ci
       # Unit and data-integrity tests must pass before anything is deployed.
       - run: npm test
-      # The site is served from https://<user>.github.io/<repo>/
+      # Halo's own address (the halo-learn.github.io repository) serves the site from the root; any other
+      # repository is served from https://<owner>.github.io/<repo>/.
       - run: npm run build
         env:
-          BASE_PATH: /${{ github.event.repository.name }}/
+          BASE_PATH: ${{ endsWith(github.event.repository.name, '.github.io') && '/' || format('/{0}/', github.event.repository.name) }}
       - run: touch dist/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

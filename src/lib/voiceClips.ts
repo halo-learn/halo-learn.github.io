@@ -21,7 +21,7 @@ export interface ClipManifest {
   clips: Record<string, string>;
 }
 
-const LIVE_AUDIO = 'https://hanan87.github.io/learn/audio/';
+const LIVE_AUDIO = 'https://halo-learn.github.io/audio/';
 export const AUDIO_BASE = isStandaloneBuild ? LIVE_AUDIO : `${import.meta.env?.BASE_URL ?? '/'}audio/`;
 const PREF_KEY = 'polish-learn:natural-voice';
 
