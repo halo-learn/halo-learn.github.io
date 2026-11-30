@@ -6,6 +6,8 @@ import type { CourseUnitId, LearningItem } from '../data/types';
 import { lessonsOfUnit } from '../data/lessons';
 import { addDays, todayKey } from '../lib/date';
 import { setHapticsEnabled } from '../lib/haptics';
+import { countQuest, questDone, QUEST_BONUS, type QuestDay, type QuestEvent } from '../lib/quests';
+import type { BadgeId } from '../lib/achievements';
 import { DEFAULT_PROFILE, type LearnerProfile } from '../lib/personalize';
 import { detectSounds, letterSound } from '../lib/phonetics';
 import {
@@ -134,6 +136,10 @@ export interface ProgressState {
   tests: Record<string, UnitTestRecord>;
   /** The placement test: when it was taken (or its offer dismissed) and the units it found the learner knew. */
   placement: { at: string; known: string[] } | null;
+  /** Today's quests (lib/quests), the days all of them were done, and the badge levels already shown (lib/achievements). */
+  quests: QuestDay | null;
+  questDays: string[];
+  seenBadges: Partial<Record<BadgeId, number>>;
 }
 
 export const initialState = (): ProgressState => ({
@@ -160,6 +166,9 @@ export const initialState = (): ProgressState => ({
   skills: {},
   tests: {},
   placement: null,
+  quests: null,
+  questDays: [],
+  seenBadges: {},
 });
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -251,6 +260,9 @@ export function migrate(raw: unknown): ProgressState | null {
     skills: data.skills && typeof data.skills === 'object' ? data.skills : seedSkills(items),
     tests: data.tests && typeof data.tests === 'object' ? data.tests : {},
     placement: data.placement && typeof data.placement === 'object' ? data.placement : null,
+    quests: data.quests && typeof data.quests === 'object' && Array.isArray(data.quests.kinds) ? data.quests : null,
+    questDays: Array.isArray(data.questDays) ? data.questDays : [],
+    seenBadges: data.seenBadges && typeof data.seenBadges === 'object' ? data.seenBadges : {},
   } as ProgressState;
 }
 
@@ -293,7 +305,8 @@ export type Action =
   | { type: 'blitz'; score: number }
   | { type: 'story'; id: string; correct: number; total: number }
   | { type: 'replace'; state: ProgressState }
-  | { type: 'reset' };
+  | { type: 'reset' }
+  | { type: 'seenBadges'; levels: Partial<Record<BadgeId, number>> };
 
 /** Adds XP and updates the daily counter, the day history and the streak (freezes, vacations). */
 function withXp(state: ProgressState, amount: number): ProgressState {
@@ -335,7 +348,7 @@ function updateSounds(state: ProgressState, sounds: SoundKey[], errorSounds: Set
   return { ...state, sounds: next };
 }
 
-export function reducer(state: ProgressState, action: Action): ProgressState {
+function baseReducer(state: ProgressState, action: Exclude<Action, { type: 'seenBadges' }>): ProgressState {
   switch (action.type) {
     case 'award':
       return withXp(state, action.amount);
@@ -507,6 +520,48 @@ export function reducer(state: ProgressState, action: Action): ProgressState {
   }
 }
 
+/** What an action adds to today's quests, or null when it adds nothing. */
+function questEvent(action: Action): QuestEvent | null {
+  switch (action.type) {
+    case 'lesson':
+      return { type: 'lesson', accuracy: action.accuracy };
+    case 'review':
+      return { type: 'review', correct: action.correct };
+    case 'pronunciation':
+      return { type: 'pronunciation', ok: action.score >= SPEAK_OK };
+    case 'exercise':
+      return { type: 'exercise', skill: action.skill, correct: action.correct };
+    case 'story':
+      return { type: 'story' };
+    case 'dialogue':
+      return { type: 'dialogue' };
+    default:
+      return null;
+  }
+}
+
+/** Keeps a year of quest days, enough for every badge level. */
+const QUEST_DAYS_KEPT = 400;
+
+/**
+ * Every action, plus today's quests: the action is counted toward them, and when all three are done
+ * the day's bonus is added once and the day is counted for the badge.
+ */
+export function reducer(state: ProgressState, action: Action): ProgressState {
+  if (action.type === 'seenBadges') return { ...state, seenBadges: { ...state.seenBadges, ...action.levels } };
+  let next = baseReducer(state, action);
+  if (action.type === 'replace' || action.type === 'reset') return next;
+  const today = todayKey();
+  const event = questEvent(action);
+  if (event) next = { ...next, quests: countQuest(state, event, today) };
+  const day = next.quests;
+  if (day && day.date === today && !day.done && day.kinds.every((k) => questDone(next, day, k))) {
+    const questDays = [...next.questDays.filter((d) => d !== today), today].slice(-QUEST_DAYS_KEPT);
+    next = withXp({ ...next, quests: { ...day, done: true }, questDays }, QUEST_BONUS);
+  }
+  return next;
+}
+
 export interface WeakSound {
   key: SoundKey;
   attempts: number;
@@ -592,6 +647,8 @@ interface ProgressApi {
   exportJson: () => string;
   importJson: (json: string) => boolean;
   resetAll: () => void;
+  /** Remembers the badge levels the learner has been shown. */
+  markBadgesSeen: (levels: Partial<Record<BadgeId, number>>) => void;
   isLearned: (id: string) => boolean;
   dueItemIds: () => string[];
 }
@@ -649,6 +706,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   const addCustomItem = useCallback((item: LearningItem) => dispatch({ type: 'addCustom', item }), []);
   const removeCustomItem = useCallback((id: string) => dispatch({ type: 'removeCustom', id }), []);
   const resetAll = useCallback(() => dispatch({ type: 'reset' }), []);
+  const markBadgesSeen = useCallback((levels: Partial<Record<BadgeId, number>>) => dispatch({ type: 'seenBadges', levels }), []);
   const importJson = useCallback((json: string) => {
     try {
       const parsed = JSON.parse(json);
@@ -696,6 +754,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       exportJson: () => JSON.stringify({ app: 'polish-learn', exportedAt: new Date().toISOString(), progress: state }, null, 2),
       importJson,
       resetAll,
+      markBadgesSeen,
       isLearned: (id) => !!state.items[id]?.learned,
       dueItemIds: () =>
         Object.entries(state.items)
@@ -724,6 +783,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     removeCustomItem,
     importJson,
     resetAll,
+    markBadgesSeen,
     beginVacation,
     stopVacation,
   ]);

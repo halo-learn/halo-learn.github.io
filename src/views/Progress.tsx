@@ -21,6 +21,8 @@ import {
 } from 'lucide-react';
 import { CAN_DO } from '../data/canDo';
 import { Medal } from '../components/Certificate';
+import { BadgesCard } from '../components/Badges';
+import { DailyQuests } from '../components/DailyQuests';
 import { UNITS } from '../data';
 import { LESSONS, lessonsOfUnit } from '../data/lessons';
 import { unitText } from '../data/types';
@@ -32,8 +34,8 @@ import { currentVacation, MAX_FREEZES, onVacation, VACATION_LENGTHS, FREEZE_EVER
 import { masteryOf, SKILLS, TEST_PASS_SCORE, useProgress, type Skill } from '../state/ProgressContext';
 
 /**
- * My progress: the streak with its protection (freezes, vacation mode), a calendar of study days,
- * words and lessons, success per skill, what the learner can already do after each unit, and a daily
+ * My progress: the streak with its protection (freezes, vacation mode), today's quests, a calendar of
+ * study days, badges, words and lessons, success per skill, what the learner can already do after each unit, and a daily
  * reminder through the calendar. Opened from the stats on the course map (#/<tab>/progress).
  */
 
@@ -58,7 +60,9 @@ export function ProgressPage({ onOpenCertificate }: { onOpenCertificate: (unitId
     <div className="space-y-4 pt-2" data-testid="progress-page">
       <h2 className="text-xl font-black">{tr('ההתקדמות שלי', 'My progress')}</h2>
       <StreakCard />
+      <DailyQuests />
       <CalendarCard />
+      <BadgesCard />
       <WordsCard />
       <SkillsCard />
       <CanDoCard />

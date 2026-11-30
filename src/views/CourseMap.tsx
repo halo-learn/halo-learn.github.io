@@ -38,6 +38,7 @@ import { Medal } from '../components/Certificate';
 import { ItemPicture } from '../components/ItemPicture';
 import { KeepProgress } from '../components/KeepProgress';
 import { UNIT_COLOR as COLOR, unitIcon } from '../components/unitStyle';
+import { DailyQuests } from '../components/DailyQuests';
 
 
 interface Props {
@@ -221,6 +222,8 @@ export function CourseMap({ onOpenLesson, onOpenItem, onOpenHandsFree, onOpenPro
           onClick={() => onOpenLesson(next.id)}
         />
       )}
+
+      {!fresh && <DailyQuests />}
 
       {!fresh && <KeepProgress />}
 

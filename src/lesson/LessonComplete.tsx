@@ -8,6 +8,9 @@ import { haptic } from '../lib/haptics';
 import { playCue } from '../lib/sfx';
 import { speak } from '../lib/tts';
 import { TEST_PASS_SCORE, useProgress } from '../state/ProgressContext';
+import { BADGE_ICON, BADGE_TONE, useBadgeText } from '../components/Badges';
+import { DailyQuests } from '../components/DailyQuests';
+import { newBadges } from '../lib/achievements';
 
 /** What the learner had when the lesson opened, so the end screen can show what this lesson added. */
 export interface LessonStart {
@@ -32,11 +35,18 @@ const RING_LEN = 2 * Math.PI * RING_R;
 
 /**
  * End-of-lesson celebration: earned XP, accuracy and streak, the daily-goal ring filling up from where
- * the lesson started, a level-up line, and the lesson's phrases (or letters) to hear once more.
+ * the lesson started, a level-up line, badge levels reached, today's quests, and the lesson's phrases
+ * (or letters) to hear once more.
  */
 export function LessonComplete({ lesson, subtitle, accuracy, start, onClose, onOpenTest }: Props) {
-  const { state, todayXp, activeStreak, studiedToday, level } = useProgress();
+  const { state, todayXp, activeStreak, studiedToday, level, markBadgesSeen } = useProgress();
   const { tr } = useLang();
+  const badgeText = useBadgeText();
+  // Badge levels this lesson reached, kept for the screen once they are marked as seen.
+  const [reached] = useState(() => newBadges(state));
+  useEffect(() => {
+    if (reached.length) markBadgesSeen(Object.fromEntries(reached.map((b) => [b.id, b.level])));
+  }, [reached, markBadgesSeen]);
   const goal = state.dailyGoal;
   const earned = state.xp - start.xp;
   const goalReached = todayXp >= goal;
@@ -122,6 +132,35 @@ export function LessonComplete({ lesson, subtitle, accuracy, start, onClose, onO
             )}
           </div>
         </section>
+
+        {reached.length > 0 && (
+          <section className="space-y-2 text-start" data-testid="new-badges">
+            <h3 className="text-sm font-bold text-slate-700">{tr('תגים חדשים', 'New badges')}</h3>
+            <ul className="space-y-2">
+              {reached.map((b) => {
+                const Icon = BADGE_ICON[b.id];
+                const text = badgeText(b.id);
+                return (
+                  <li key={b.id} className="animate-pop-in flex items-center gap-3 rounded-2xl bg-white p-3 shadow-sm ring-1 ring-amber-200" data-testid={`new-badge-${b.id}`}>
+                    <span className={`grid size-11 shrink-0 place-items-center rounded-xl ring-1 ${BADGE_TONE[b.id]}`}>
+                      <Icon className="size-6" aria-hidden />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-bold text-slate-900">
+                        {text.title} · {tr(`דרגה ${b.level}`, `Level ${b.level}`)}
+                      </span>
+                      <span className="block text-sm text-slate-600">
+                        {text.counts}: <span className="font-bold tabular-nums">{b.value}</span>
+                      </span>
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
+
+        <DailyQuests />
 
         {(phrases.length > 0 || letters.length > 0) && (
           <section className="space-y-2 text-start" data-testid="lesson-phrases">
